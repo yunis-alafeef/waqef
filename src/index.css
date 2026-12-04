@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --color-waqf-deep: #0E4D36;
+  --color-waqf-darkest: #083323;
+  --color-waqf-emerald: #1A7553;
+  --color-waqf-gold: #C59B3B;
+  --color-waqf-gold-light: #DFC070;
+  --color-waqf-ivory: #FAF7F0;
+  --color-waqf-ivory-warm: #F2ECE0;
+  --color-waqf-charcoal: #1A1D1B;
+  --color-waqf-muted: #525B55;
+  --font-display: "Alexandria", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Alexandria", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    direction: rtl;
+    background-color: #FAF7F0;
+    color: #1A1D1B;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbar for Presenter & Asset Studio panels */
+.waqf-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.waqf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.waqf-scroll::-webkit-scrollbar-thumb {
+  background: rgba(14, 77, 54, 0.22);
+  border-radius: 3px;
+}
+
+.waqf-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 77, 54, 0.4);
+}
+
+/* Print / PDF backup styles */
+@media print {
+  @page {
+    size: 1440px 810px;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-slide-page {
+    width: 1440px !important;
+    height: 810px !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+
+  .print-slide-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}

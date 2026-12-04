@@ -1,0 +1,6 @@
+{
+  "name": "المنصة الرقمية لإدارة وحصر الممتلكات الوقفية – نموذج إب",
+  "description": "منصة عرض تفاعلية لمناقشة مشروع التخرج الأولية: المنصة الرقمية لإدارة وحصر الممتلكات الوقفية (نموذج إب)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
