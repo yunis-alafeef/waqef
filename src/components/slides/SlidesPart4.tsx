@@ -78,24 +78,24 @@ export const Slide10Requirements: React.FC<SlideComponentProps> = React.memo(({
           </div>
         </KeynoteReveal>
 
-        <div className="col-span-8 flex flex-col justify-between gap-5">
+        <div className="col-span-8 flex flex-col justify-between gap-4">
           <KeynoteReveal
             show={step >= 2}
             isPrintMode={isPrintMode}
             direction="up"
-            className="rounded-xl border border-[#0E4D36]/15 bg-white p-6"
+            className="rounded-xl border border-[#0E4D36]/15 bg-white p-5"
           >
-            <div className="mb-3.5 flex items-center justify-between border-b border-[#0E4D36]/10 pb-2.5">
+            <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/10 pb-2">
               <div>
                 <div className="text-xs font-semibold text-[#C59B3B]">المتطلبات الوظيفية</div>
                 <h3 className="font-[var(--font-display)] text-lg font-bold text-[#1A1D1B]">
-                  العمليات والخدمات الأساسية التي توفرها المنصة
+                  العمليات والخدمات السبع الأساسية التي توفرها المنصة
                 </h3>
               </div>
               <Layers className="h-5 w-5 text-[#0E4D36]" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               {[
                 'حصر الأصول الوقفية وتصنيفها وتوثيق حالتها',
                 'أرشفة الوثائق والبصائر واستخراج نصوصها عبر OCR',
@@ -103,10 +103,13 @@ export const Slide10Requirements: React.FC<SlideComponentProps> = React.memo(({
                 'إدارة عقود الإيجار وتنبيهات التجديد والتحصيل',
                 'تمثيل شروط الواقفين ومصارف الريع للمستفيدين',
                 'إدارة الطلبات الإلكترونية والتقارير الرقابية',
+                'إدارة الخدمات الإلكترونية والطلبات',
               ].map((item, i) => (
                 <div
                   key={item}
-                  className="flex items-start gap-2.5 rounded-lg bg-[#FAF7F0] px-4 py-3 text-sm text-[#1A1D1B]"
+                  className={`flex items-center gap-2.5 rounded-lg bg-[#FAF7F0] px-4 py-2.5 text-sm text-[#1A1D1B] ${
+                    i === 6 ? 'col-span-2' : ''
+                  }`}
                 >
                   <span className="font-[var(--font-mono)] font-bold text-[#0E4D36] tabular-nums">
                     0{i + 1}
@@ -121,9 +124,9 @@ export const Slide10Requirements: React.FC<SlideComponentProps> = React.memo(({
             show={step >= 3}
             isPrintMode={isPrintMode}
             direction="scale"
-            className="flex-1 rounded-xl border border-[#C59B3B]/40 bg-[#0E4D36] p-6 text-[#FAF7F0]"
+            className="flex-1 rounded-xl border border-[#C59B3B]/40 bg-[#0E4D36] p-5 text-[#FAF7F0]"
           >
-            <div className="mb-3.5 flex items-center justify-between border-b border-[#DFC070]/25 pb-2.5">
+            <div className="mb-3 flex items-center justify-between border-b border-[#DFC070]/25 pb-2">
               <div>
                 <div className="text-xs font-semibold text-[#DFC070]">المتطلبات غير الوظيفية</div>
                 <h3 className="font-[var(--font-display)] text-lg font-bold">
