@@ -17,15 +17,18 @@ import {
 } from 'lucide-react';
 import { SlideComponentProps } from './SlidesPart1';
 import { SlideFrame } from './SlideFrame';
+import { KEYNOTE_EASE, KeynoteReveal } from './MotionPrimitives';
 
 /* SLIDE 07 — كيف درسنا المشكلة؟ */
 export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
   assets,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[2]?.name || 'الطالب الثالث';
+  const step = isPrintMode ? 99 : visibleStep;
 
   const methods = [
     {
@@ -62,28 +65,28 @@ export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
       <div className="flex h-full flex-col justify-between gap-4">
-        <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid flex-1 grid-cols-2 gap-5">
           {methods.map((m, idx) => {
             const Icon = m.icon;
             return (
-              <motion.div
+              <KeynoteReveal
                 key={m.num}
-                initial={isPrintMode ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: isPrintMode ? 0 : idx * 0.12 }}
-                className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
+                show={step >= idx + 1}
+                isPrintMode={isPrintMode}
+                direction="up"
+                className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-6"
               >
                 <div>
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <h3 className="font-[var(--font-display)] text-lg font-bold text-[#1A1D1B]">
+                      <h3 className="font-[var(--font-display)] text-xl font-bold text-[#1A1D1B]">
                         {m.title}
                       </h3>
                     </div>
-                    <span className="font-[var(--font-mono)] text-xs font-semibold text-[#C59B3B] tabular-nums">
+                    <span className="font-[var(--font-mono)] text-sm font-semibold text-[#C59B3B] tabular-nums">
                       {m.num}
                     </span>
                   </div>
@@ -101,22 +104,28 @@ export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
                       src={assets.fieldInspectionPhoto.dataUrl}
                       alt="المعاينة الميدانية"
                       referrerPolicy="no-referrer"
-                      className="h-12 w-16 shrink-0 rounded-md border border-[#C59B3B]/40 object-cover"
+                      className="h-14 w-20 shrink-0 rounded-md border border-[#C59B3B]/40 object-cover"
                     />
                   )}
                 </div>
-              </motion.div>
+              </KeynoteReveal>
             );
           })}
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-[#0E4D36]/15 bg-white px-5 py-3 text-xs text-[#525B55]">
+        <KeynoteReveal
+          show={step >= 4}
+          isPrintMode={isPrintMode}
+          direction="up"
+          delay={0.12}
+          className="flex items-center justify-between rounded-xl border border-[#0E4D36]/15 bg-white px-6 py-3.5 text-sm text-[#525B55]"
+        >
           <span className="font-semibold text-[#0E4D36]">النتيجة المنهجية</span>
           <span>
             تكامل الأدوات الأربع في الفصل الثالث أتاح صياغة متطلبات واقعية مستمدة من بيئة العمل
             الوقفية.
           </span>
-        </div>
+        </KeynoteReveal>
       </div>
     </SlideFrame>
   );
@@ -126,9 +135,11 @@ export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
 export const Slide08Waterfall: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[2]?.name || 'الطالب الثالث';
+  const step = isPrintMode ? 99 : visibleStep;
 
   const stages = [
     {
@@ -171,60 +182,63 @@ export const Slide08Waterfall: React.FC<SlideComponentProps> = ({
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
       <div className="flex h-full flex-col justify-between gap-4">
-        {/* Cascading Waterfall Visual */}
-        <div className="flex flex-1 flex-col justify-center gap-2.5">
+        <div className="relative flex flex-1 flex-col justify-center gap-2">
           {stages.map((stage, idx) => (
-            <motion.div
-              key={stage.num}
-              initial={isPrintMode ? false : { opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.45, delay: isPrintMode ? 0 : idx * 0.14 }}
-              style={{ marginRight: `${idx * 3.5}%` }}
-              className={`flex items-center justify-between gap-4 rounded-xl border px-5 py-3.5 transition-all ${
-                stage.current
-                  ? 'border-[#0E4D36] bg-[#0E4D36] text-[#FAF7F0] shadow-sm'
-                  : 'border-[#0E4D36]/18 bg-white text-[#1A1D1B]'
-              }`}
-            >
-              <div className="flex items-center gap-3.5">
-                <span
-                  className={`font-[var(--font-mono)] text-sm font-bold tabular-nums ${
-                    stage.current ? 'text-[#DFC070]' : 'text-[#C59B3B]'
-                  }`}
-                >
-                  {stage.num}
-                </span>
-                <div>
-                  <h3 className="font-[var(--font-display)] text-sm font-bold md:text-base">
-                    {stage.title}
-                  </h3>
-                  <p
-                    className={`text-xs ${
-                      stage.current ? 'text-[#FAF7F0]/80' : 'text-[#525B55]'
-                    }`}
-                  >
-                    {stage.desc}
-                  </p>
-                </div>
-              </div>
-
-              <span
-                className={`shrink-0 text-xs font-medium ${
-                  stage.current ? 'text-[#DFC070]' : 'text-[#525B55]'
+            <React.Fragment key={stage.num}>
+              <KeynoteReveal
+                show={step >= idx + 1}
+                isPrintMode={isPrintMode}
+                direction="right"
+                style={{ marginRight: `${idx * 4}%` }}
+                className={`relative flex items-center justify-between gap-4 rounded-xl border px-6 py-3 ${
+                  stage.current
+                    ? 'border-[#0E4D36] bg-[#0E4D36] text-[#FAF7F0] shadow-sm'
+                    : 'border-[#0E4D36]/18 bg-white text-[#1A1D1B]'
                 }`}
               >
-                {stage.status}
-              </span>
-            </motion.div>
+                <div className="flex items-center gap-4">
+                  <span
+                    className={`font-[var(--font-mono)] text-base font-bold tabular-nums ${
+                      stage.current ? 'text-[#DFC070]' : 'text-[#C59B3B]'
+                    }`}
+                  >
+                    {stage.num}
+                  </span>
+                  <div>
+                    <h3 className="font-[var(--font-display)] text-base font-bold">{stage.title}</h3>
+                    <p
+                      className={`text-xs ${
+                        stage.current ? 'text-[#FAF7F0]/80' : 'text-[#525B55]'
+                      }`}
+                    >
+                      {stage.desc}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`shrink-0 text-xs font-medium ${
+                    stage.current ? 'text-[#DFC070]' : 'text-[#525B55]'
+                  }`}
+                >
+                  {stage.status}
+                </span>
+              </KeynoteReveal>
+            </React.Fragment>
           ))}
         </div>
 
-        {/* Academic Clarity Note */}
-        <div className="rounded-xl border border-[#C59B3B]/45 bg-white px-5 py-3 text-xs leading-relaxed text-[#1A1D1B]">
+        <KeynoteReveal
+          show={step >= 5}
+          isPrintMode={isPrintMode}
+          direction="up"
+          delay={0.1}
+          className="rounded-xl border border-[#C59B3B]/45 bg-white px-6 py-3.5 text-sm leading-relaxed text-[#1A1D1B]"
+        >
           <span className="font-bold text-[#0E4D36]">توضيح منهجي: </span>
           يمثل نموذج الشلال (Waterfall Model) منهجية التطوير المعتمدة في خطة المشروع لتسلسل مراحله
           الواضحة، ولا يعني اكتمال المراحل اللاحقة التي تقع ضمن نطاق التنفيذ القادم.
-        </div>
+        </KeynoteReveal>
       </div>
     </SlideFrame>
   );
@@ -235,9 +249,11 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
   assets,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[2]?.name || 'الطالب الثالث';
+  const step = isPrintMode ? 99 : visibleStep;
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const modules = [
@@ -251,11 +267,10 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
     { name: 'الطلبات والخدمات الإلكترونية', icon: ReceiptText, angle: 315 },
   ];
 
-  // Coordinates inside 840x430 SVG canvas
-  const cx = 420;
-  const cy = 215;
-  const rx = 285;
-  const ry = 152;
+  const cx = 480;
+  const cy = 235;
+  const rx = 325;
+  const ry = 172;
 
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
@@ -271,29 +286,31 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
 
         <div className="relative flex flex-1 items-center justify-center">
           <svg
-            viewBox="0 0 840 430"
-            className="h-full max-h-[430px] w-full"
+            viewBox="0 0 960 470"
+            className="h-full max-h-[470px] w-full"
             role="img"
             aria-label="التصور العام المقترح للمنصة الرقمية ووحداتها الثماني"
           >
-            {/* Outer orbital ring */}
-            <ellipse
+            <motion.ellipse
               cx={cx}
               cy={cy}
               rx={rx}
               ry={ry}
               fill="none"
-              stroke="rgba(223, 192, 112, 0.22)"
+              stroke="rgba(223, 192, 112, 0.25)"
               strokeWidth="1.2"
               strokeDasharray="6 4"
+              initial={isPrintMode ? false : { opacity: 0 }}
+              animate={{ opacity: step >= 2 ? 1 : 0 }}
+              transition={{ duration: 0.6, ease: KEYNOTE_EASE }}
             />
 
-            {/* Connecting lines from center to 8 modules */}
             {modules.map((mod, idx) => {
               const rad = ((mod.angle - 90) * Math.PI) / 180;
               const mx = cx + rx * Math.cos(rad);
               const my = cy + ry * Math.sin(rad);
               const isActive = selectedIdx === idx;
+              const lineVisible = step >= (idx < 4 ? 3 : 4);
               return (
                 <motion.line
                   key={mod.name}
@@ -301,29 +318,33 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
                   y1={cy}
                   x2={mx}
                   y2={my}
-                  stroke={isActive ? '#DFC070' : 'rgba(223, 192, 112, 0.45)'}
-                  strokeWidth={isActive ? 2.4 : 1.3}
+                  stroke={isActive ? '#DFC070' : 'rgba(223, 192, 112, 0.5)'}
+                  strokeWidth={isActive ? 2.6 : 1.5}
                   initial={isPrintMode ? false : { pathLength: 0, opacity: 0 }}
-                  animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 0.7, delay: isPrintMode ? 0 : idx * 0.08 }}
+                  animate={
+                    lineVisible
+                      ? { pathLength: 1, opacity: 1 }
+                      : { pathLength: 0, opacity: 0 }
+                  }
+                  transition={{
+                    duration: 0.55,
+                    delay: isPrintMode ? 0 : (idx % 4) * 0.08,
+                    ease: KEYNOTE_EASE,
+                  }}
                 />
               );
             })}
 
-            {/* Central Platform Node */}
-            <g>
+            <motion.g
+              initial={isPrintMode ? false : { opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, ease: KEYNOTE_EASE }}
+            >
+              <circle cx={cx} cy={cy} r="82" fill="#083323" stroke="#DFC070" strokeWidth="2.5" />
               <circle
                 cx={cx}
                 cy={cy}
-                r="74"
-                fill="#083323"
-                stroke="#DFC070"
-                strokeWidth="2.4"
-              />
-              <circle
-                cx={cx}
-                cy={cy}
-                r="64"
+                r="70"
                 fill="none"
                 stroke="rgba(223, 192, 112, 0.35)"
                 strokeWidth="1"
@@ -331,21 +352,21 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
               {assets.projectLogo?.dataUrl ? (
                 <image
                   href={assets.projectLogo.dataUrl}
-                  x={cx - 22}
-                  y={cy - 44}
-                  width="44"
-                  height="32"
+                  x={cx - 24}
+                  y={cy - 48}
+                  width="48"
+                  height="34"
                   preserveAspectRatio="xMidYMid meet"
                 />
               ) : (
-                <Database x={cx - 12} y={cy - 38} width="24" height="24" color="#DFC070" />
+                <Database x={cx - 13} y={cy - 42} width="26" height="26" color="#DFC070" />
               )}
               <text
                 x={cx}
                 y={cy + 4}
                 textAnchor="middle"
                 fill="#FAF7F0"
-                fontSize="14"
+                fontSize="16"
                 fontWeight="700"
                 fontFamily="Alexandria, sans-serif"
               >
@@ -353,50 +374,59 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
               </text>
               <text
                 x={cx}
-                y={cy + 23}
+                y={cy + 26}
                 textAnchor="middle"
                 fill="#DFC070"
-                fontSize="11"
+                fontSize="12"
                 fontFamily="IBM Plex Sans Arabic, sans-serif"
               >
                 للأوقاف – نموذج إب
               </text>
-            </g>
+            </motion.g>
 
-            {/* 8 Surrounding Modules */}
             {modules.map((mod, idx) => {
               const rad = ((mod.angle - 90) * Math.PI) / 180;
               const mx = cx + rx * Math.cos(rad);
               const my = cy + ry * Math.sin(rad);
               const isActive = selectedIdx === idx;
+              const modVisible = step >= (idx < 4 ? 3 : 4);
               return (
-                <g
+                <motion.g
                   key={mod.name}
                   className="cursor-pointer"
                   onClick={() => setSelectedIdx(isActive ? null : idx)}
+                  initial={isPrintMode ? false : { opacity: 0, scale: 0.92 }}
+                  animate={
+                    modVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }
+                  }
+                  transition={{
+                    duration: 0.45,
+                    delay: isPrintMode ? 0 : (idx % 4) * 0.08 + 0.14,
+                    ease: KEYNOTE_EASE,
+                  }}
                 >
                   <rect
-                    x={mx - 102}
-                    y={my - 26}
-                    width="204"
-                    height="52"
+                    x={mx - 114}
+                    y={my - 28}
+                    width="228"
+                    height="56"
                     rx="10"
                     fill={isActive ? '#DFC070' : '#083323'}
                     stroke="#DFC070"
-                    strokeWidth={isActive ? 2 : 1.2}
+                    strokeWidth={isActive ? 2.2 : 1.3}
                   />
                   <text
                     x={mx}
-                    y={my + 5}
+                    y={my + 6}
                     textAnchor="middle"
                     fill={isActive ? '#083323' : '#FAF7F0'}
-                    fontSize="12.5"
+                    fontSize="13.5"
                     fontWeight="700"
                     fontFamily="Alexandria, sans-serif"
                   >
                     {mod.name}
                   </text>
-                </g>
+                </motion.g>
               );
             })}
           </svg>

@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import {
   BookOpen,
   Building,
@@ -16,14 +15,17 @@ import {
 } from 'lucide-react';
 import { SlideComponentProps } from './SlidesPart1';
 import { SlideFrame } from './SlideFrame';
+import { KeynoteReveal } from './MotionPrimitives';
 
 /* SLIDE 04 — أهمية المشروع والمستفيدون */
 export const Slide04Importance: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[1]?.name || 'الطالب الثاني';
+  const step = isPrintMode ? 99 : visibleStep;
 
   const dimensions = [
     {
@@ -58,74 +60,74 @@ export const Slide04Importance: React.FC<SlideComponentProps> = ({
 
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
-      <div className="grid h-full grid-cols-12 gap-6">
-        {/* 4 Importance Axes */}
-        <div className="col-span-12 flex flex-col justify-between lg:col-span-7">
-          <div className="mb-3 text-xs font-semibold text-[#C59B3B]">
+      <div className="grid h-full grid-cols-12 gap-7">
+        <div className="col-span-7 flex flex-col justify-between">
+          <div className="mb-3 text-sm font-semibold text-[#C59B3B]">
             الأهمية العلمية والعملية للمشروع
           </div>
-          <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid flex-1 grid-cols-2 gap-4">
             {dimensions.map((dim, idx) => {
               const Icon = dim.icon;
               return (
-                <motion.div
+                <KeynoteReveal
                   key={dim.title}
-                  initial={isPrintMode ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: isPrintMode ? 0 : idx * 0.1 }}
-                  className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5"
+                  show={step >= Math.floor(idx / 2) + 1}
+                  isPrintMode={isPrintMode}
+                  direction="up"
+                  delay={(idx % 2) * 0.1}
+                  className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E4D36] text-[#FAF7F0]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0E4D36] text-[#FAF7F0]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <span className="font-[var(--font-mono)] text-xs text-[#C59B3B] tabular-nums">
+                    <span className="font-[var(--font-mono)] text-sm text-[#C59B3B] tabular-nums">
                       0{idx + 1}
                     </span>
                   </div>
                   <div className="mt-4">
-                    <h3 className="font-[var(--font-display)] text-base font-bold text-[#1A1D1B]">
+                    <h3 className="font-[var(--font-display)] text-lg font-bold text-[#1A1D1B]">
                       {dim.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#525B55]">{dim.desc}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#525B55]">{dim.desc}</p>
                   </div>
-                </motion.div>
+                </KeynoteReveal>
               );
             })}
           </div>
         </div>
 
-        {/* Stakeholder / Beneficiary Relationship Diagram */}
-        <div className="col-span-12 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5 lg:col-span-5">
-          <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/10 pb-2.5">
+        <div className="col-span-5 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-[#0E4D36]/10 pb-3">
             <div>
               <div className="text-xs font-semibold text-[#C59B3B]">الفئات المستفيدة</div>
-              <h3 className="font-[var(--font-display)] text-base font-bold text-[#0E4D36]">
+              <h3 className="font-[var(--font-display)] text-lg font-bold text-[#0E4D36]">
                 الأطراف المرتبطة بالمنصة
               </h3>
             </div>
             <span className="text-xs text-[#525B55] tabular-nums">5 فئات</span>
           </div>
 
-          <div className="flex flex-1 flex-col justify-between gap-2.5">
+          <div className="flex flex-1 flex-col justify-between gap-3">
             {beneficiaries.map((b, idx) => {
               const Icon = b.icon;
               return (
-                <motion.div
+                <KeynoteReveal
                   key={b.name}
-                  initial={isPrintMode ? false : { opacity: 0, x: -14 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, delay: isPrintMode ? 0 : idx * 0.1 }}
-                  className="flex items-center gap-3 rounded-lg border border-[#0E4D36]/10 bg-[#FAF7F0] px-3.5 py-2.5"
+                  show={step >= (idx < 3 ? 3 : 4)}
+                  isPrintMode={isPrintMode}
+                  direction="left"
+                  delay={(idx % 3) * 0.08}
+                  className="flex items-center gap-3.5 rounded-lg border border-[#0E4D36]/10 bg-[#FAF7F0] px-4 py-3"
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0E4D36]/10 text-[#0E4D36]">
-                    <Icon className="h-4 w-4" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#0E4D36]/10 text-[#0E4D36]">
+                    <Icon className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-bold text-[#1A1D1B]">{b.name}</div>
-                    <div className="truncate text-[11px] text-[#525B55]">{b.role}</div>
+                    <div className="truncate text-xs text-[#525B55]">{b.role}</div>
                   </div>
-                </motion.div>
+                </KeynoteReveal>
               );
             })}
           </div>
@@ -140,9 +142,11 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
   assets,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[1]?.name || 'الطالب الثاني';
+  const step = isPrintMode ? 99 : visibleStep;
 
   const objectives = [
     {
@@ -183,28 +187,32 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = ({
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
       <div className="flex h-full flex-col justify-between gap-5">
-        {/* General Objective Banner */}
-        <div className="rounded-xl border border-[#0E4D36]/20 bg-[#0E4D36] px-6 py-3.5 text-[#FAF7F0]">
+        <KeynoteReveal
+          show={step >= 1}
+          isPrintMode={isPrintMode}
+          direction="up"
+          className="rounded-xl border border-[#0E4D36]/20 bg-[#0E4D36] px-7 py-4 text-[#FAF7F0]"
+        >
           <div className="text-xs font-semibold text-[#DFC070]">الهدف العام للمشروع</div>
-          <p className="mt-1 font-[var(--font-display)] text-base font-bold md:text-lg">
+          <p className="mt-1 font-[var(--font-display)] text-xl font-bold">
             تصميم منظومة رقمية متكاملة توحّد حصر الممتلكات الوقفية وأرشفة وثائقها وإسقاطها
             المكاني وإدارة عقودها وعوائدها في نموذج تطبيقي لمحافظة إب.
           </p>
-        </div>
+        </KeynoteReveal>
 
-        {/* 4 Specific Objectives */}
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-4">
           {objectives.map((obj, idx) => {
             const Icon = obj.icon;
             return (
-              <motion.div
+              <KeynoteReveal
                 key={obj.num}
-                initial={isPrintMode ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: isPrintMode ? 0 : idx * 0.1 }}
-                className="flex items-start gap-4 rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-4"
+                show={step >= (idx < 2 ? 2 : 3)}
+                isPrintMode={isPrintMode}
+                direction="up"
+                delay={(idx % 2) * 0.1}
+                className="flex items-start gap-4 rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
@@ -212,42 +220,46 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = ({
                     <span className="font-[var(--font-mono)] text-xs font-semibold text-[#C59B3B] tabular-nums">
                       {obj.num}
                     </span>
-                    <h3 className="font-[var(--font-display)] text-[15px] font-bold text-[#1A1D1B]">
+                    <h3 className="font-[var(--font-display)] text-base font-bold text-[#1A1D1B]">
                       {obj.title}
                     </h3>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#525B55]">{obj.desc}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#525B55]">{obj.desc}</p>
                 </div>
-              </motion.div>
+              </KeynoteReveal>
             );
           })}
         </div>
 
-        {/* Scope Strip: Geographic & Functional */}
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-12 flex items-center gap-4 rounded-xl border border-[#C59B3B]/40 bg-white p-4 md:col-span-5">
+        <KeynoteReveal
+          show={step >= 4}
+          isPrintMode={isPrintMode}
+          direction="up"
+          className="grid grid-cols-12 gap-5"
+        >
+          <div className="col-span-5 flex items-center gap-4 rounded-xl border border-[#C59B3B]/40 bg-white p-4">
             {assets.ibbPhoto?.dataUrl && (
               <img
                 src={assets.ibbPhoto.dataUrl}
                 alt="محافظة إب"
                 referrerPolicy="no-referrer"
-                className="h-14 w-20 shrink-0 rounded-lg object-cover"
+                className="h-16 w-24 shrink-0 rounded-lg object-cover"
               />
             )}
             <div>
               <div className="text-xs font-semibold text-[#C59B3B]">النطاق الجغرافي</div>
-              <div className="mt-0.5 font-[var(--font-display)] text-base font-bold text-[#0E4D36]">
+              <div className="mt-1 font-[var(--font-display)] text-lg font-bold text-[#0E4D36]">
                 محافظة إب كنموذج للدراسة
               </div>
             </div>
           </div>
 
-          <div className="col-span-12 rounded-xl border border-[#0E4D36]/15 bg-white p-4 md:col-span-7">
+          <div className="col-span-7 rounded-xl border border-[#0E4D36]/15 bg-white p-4">
             <div className="mb-2 text-xs font-semibold text-[#C59B3B]">النطاق الوظيفي المعتمد</div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs font-medium text-[#1A1D1B] sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-x-4 gap-y-2 text-xs font-medium text-[#1A1D1B]">
               {functionalScope.map((item, i) => (
                 <div key={item} className="flex items-center gap-1.5">
-                  <span className="font-[var(--font-mono)] text-[11px] text-[#0E4D36] tabular-nums">
+                  <span className="font-[var(--font-mono)] text-xs text-[#0E4D36] tabular-nums">
                     0{i + 1}
                   </span>
                   <span>{item}</span>
@@ -255,7 +267,7 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = ({
               ))}
             </div>
           </div>
-        </div>
+        </KeynoteReveal>
       </div>
     </SlideFrame>
   );
@@ -266,9 +278,11 @@ export const Slide06Literature: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
   assets,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[1]?.name || 'الطالب الثاني';
+  const step = isPrintMode ? 99 : visibleStep;
 
   const concepts = [
     'الوقف والممتلكات الوقفية',
@@ -281,65 +295,72 @@ export const Slide06Literature: React.FC<SlideComponentProps> = ({
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
       <div className="flex h-full flex-col justify-between gap-4">
-        {/* Top row: 5 Theoretical Concepts */}
-        <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-4">
-          <div className="mb-2.5 flex items-center justify-between">
+        <KeynoteReveal
+          show={step >= 1}
+          isPrintMode={isPrintMode}
+          direction="up"
+          className="rounded-xl border border-[#0E4D36]/15 bg-white p-4"
+        >
+          <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold text-[#C59B3B]">
               المفاهيم الأساسية المستند إليها المشروع
             </span>
             {assets.previousStudiesPhoto?.dataUrl && (
-              <span className="text-[11px] text-[#525B55]">مدعم بوثيقة مرجعية مرفقة</span>
+              <span className="text-xs text-[#525B55]">مدعم بوثيقة مرجعية مرفقة</span>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5">
+          <div className="grid grid-cols-5 gap-3">
             {concepts.map((c, idx) => (
               <div
                 key={c}
-                className="flex items-center gap-2 rounded-lg border border-[#0E4D36]/12 bg-[#FAF7F0] px-3 py-2 text-xs font-semibold text-[#0E4D36]"
+                className="flex items-center gap-2 rounded-lg border border-[#0E4D36]/12 bg-[#FAF7F0] px-3.5 py-2.5 text-xs font-semibold text-[#0E4D36]"
               >
-                <span className="font-[var(--font-mono)] text-[11px] text-[#C59B3B] tabular-nums">
+                <span className="font-[var(--font-mono)] text-xs text-[#C59B3B] tabular-nums">
                   0{idx + 1}
                 </span>
                 <span>{c}</span>
               </div>
             ))}
           </div>
-        </div>
+        </KeynoteReveal>
 
-        {/* Middle: Previous Studies from Chapter 1 (Editable in Asset Studio) */}
-        <div className="grid flex-1 grid-cols-1 gap-3.5 md:grid-cols-3">
+        <div className="grid flex-1 grid-cols-3 gap-4">
           {metadata.previousStudies.map((study, idx) => (
-            <motion.div
+            <KeynoteReveal
               key={study.id}
-              initial={isPrintMode ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: isPrintMode ? 0 : idx * 0.1 }}
-              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-4"
+              show={step >= idx + 2}
+              isPrintMode={isPrintMode}
+              direction="up"
+              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5"
             >
               <div>
-                <div className="flex items-center justify-between text-[11px] text-[#525B55]">
+                <div className="flex items-center justify-between text-xs text-[#525B55]">
                   <span>{study.domain}</span>
                   <span className="font-[var(--font-mono)] text-[#C59B3B] tabular-nums">
                     0{idx + 1}
                   </span>
                 </div>
-                <h3 className="mt-1.5 font-[var(--font-display)] text-sm font-bold text-[#1A1D1B]">
+                <h3 className="mt-2 font-[var(--font-display)] text-base font-bold text-[#1A1D1B]">
                   {study.title}
                 </h3>
                 <div className="mt-1 text-xs font-medium text-[#0E4D36]">{study.authorAndYear}</div>
-                <p className="mt-2 text-xs leading-relaxed text-[#525B55]">{study.findings}</p>
+                <p className="mt-2.5 text-xs leading-relaxed text-[#525B55]">{study.findings}</p>
               </div>
-              <div className="mt-3 border-t border-[#0E4D36]/10 pt-2 text-[11px] text-[#1A1D1B]">
+              <div className="mt-3 border-t border-[#0E4D36]/10 pt-2.5 text-xs text-[#1A1D1B]">
                 <span className="font-semibold text-[#0E4D36]">وجه الاستفادة: </span>
                 {study.benefitToProject}
               </div>
-            </motion.div>
+            </KeynoteReveal>
           ))}
         </div>
 
-        {/* Bottom Comparison Strip: What we adopt vs. Scientific Contribution */}
-        <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#C59B3B]/40 bg-[#0E4D36] p-4 text-[#FAF7F0] md:grid-cols-2">
-          <div className="border-b border-[#DFC070]/25 pb-2 md:border-b-0 md:border-l md:pb-0 md:pl-4">
+        <KeynoteReveal
+          show={step >= 4}
+          isPrintMode={isPrintMode}
+          direction="scale"
+          className="grid grid-cols-2 gap-4 rounded-xl border border-[#C59B3B]/40 bg-[#0E4D36] p-4 text-[#FAF7F0]"
+        >
+          <div className="border-l border-[#DFC070]/25 pl-4">
             <div className="text-xs font-semibold text-[#DFC070]">ما الذي يستفيد منه المشروع؟</div>
             <p className="mt-1 text-xs leading-relaxed text-[#FAF7F0]/90">
               منهجيات الأرشفة الرقمية وفهرسة الوثائق، ومبادئ توظيف GIS في تمثيل العقارات مكانياً.
@@ -352,7 +373,7 @@ export const Slide06Literature: React.FC<SlideComponentProps> = ({
               منصة واحدة لنموذج إب.
             </p>
           </div>
-        </div>
+        </KeynoteReveal>
       </div>
     </SlideFrame>
   );

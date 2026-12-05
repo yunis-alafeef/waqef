@@ -1,7 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import {
-  ArrowLeft,
   CalendarClock,
   CheckCircle2,
   CircleDashed,
@@ -12,14 +10,17 @@ import {
 import { SlideComponentProps } from './SlidesPart1';
 import { SlideFrame } from './SlideFrame';
 import { IslamicGeometricLattice } from '../visuals/IslamicMotifs';
+import { KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
 
 /* SLIDE 13 — إدارة العمليات والتقنيات */
 export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[4]?.name || 'الطالب الخامس';
+  const step = isPrintMode ? 99 : visibleStep;
 
   const processChain = [
     'الأصل الوقفي',
@@ -31,68 +32,81 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
 
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
-      <div className="flex h-full flex-col justify-between gap-4">
-        {/* Operational Flow Strip */}
-        <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-4">
-          <div className="mb-2.5 text-xs font-semibold text-[#C59B3B]">
+      <div className="flex h-full flex-col justify-between gap-5">
+        <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-5">
+          <div className="mb-3 text-xs font-semibold text-[#C59B3B]">
             سلسلة ترابط العمليات الأساسية في المنصة
           </div>
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
-            {processChain.map((step, idx) => (
-              <div
-                key={step}
-                className="relative flex items-center justify-between rounded-lg border border-[#0E4D36]/15 bg-[#FAF7F0] px-3.5 py-2.5"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="font-[var(--font-mono)] text-xs font-bold text-[#0E4D36] tabular-nums">
-                    0{idx + 1}
-                  </span>
-                  <span className="font-[var(--font-display)] text-xs font-bold text-[#1A1D1B]">
-                    {step}
-                  </span>
-                </div>
+          <div className="flex items-stretch gap-1.5">
+            {processChain.map((item, idx) => (
+              <React.Fragment key={item}>
+                <KeynoteReveal
+                  show={step >= 1}
+                  isPrintMode={isPrintMode}
+                  direction="right"
+                  delay={idx * 0.08}
+                  className="flex flex-1"
+                >
+                  <div className="flex w-full items-center gap-2.5 rounded-lg border border-[#0E4D36]/15 bg-[#FAF7F0] px-4 py-3">
+                    <span className="font-[var(--font-mono)] text-xs font-bold text-[#0E4D36] tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <span className="font-[var(--font-display)] text-sm font-bold text-[#1A1D1B]">
+                      {item}
+                    </span>
+                  </div>
+                </KeynoteReveal>
                 {idx < processChain.length - 1 && (
-                  <ArrowLeft className="hidden h-3.5 w-3.5 text-[#C59B3B] md:block" />
+                  <KeynoteArrowRTL
+                    show={step >= 2}
+                    isPrintMode={isPrintMode}
+                    size="sm"
+                    delay={idx * 0.12}
+                  />
                 )}
-              </div>
+              </React.Fragment>
             ))}
           </div>
         </div>
 
-        {/* Clean Architecture & Approved Tech Layers */}
-        <div className="grid flex-1 grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid flex-1 grid-cols-3 gap-4">
           {metadata.techLayers.map((layer, idx) => (
-            <motion.div
+            <KeynoteReveal
               key={layer.id}
-              initial={isPrintMode ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: isPrintMode ? 0 : idx * 0.08 }}
-              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-4"
+              show={step >= (idx < 3 ? 3 : 4)}
+              isPrintMode={isPrintMode}
+              direction="up"
+              delay={(idx % 3) * 0.08}
+              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5"
             >
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#C59B3B]">{layer.layerName}</span>
                   <Layers className="h-4 w-4 text-[#0E4D36]" />
                 </div>
-                <div className="font-[var(--font-display)] text-sm font-bold text-[#0E4D36]">
+                <div className="font-[var(--font-display)] text-base font-bold text-[#0E4D36]">
                   {layer.technology}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#525B55]">{layer.role}</p>
               </div>
-            </motion.div>
+            </KeynoteReveal>
           ))}
         </div>
 
-        {/* Clean Architecture Summary Note */}
-        <div className="flex items-center justify-between rounded-xl border border-[#C59B3B]/40 bg-[#0E4D36] px-5 py-3 text-xs text-[#FAF7F0]">
+        <KeynoteReveal
+          show={step >= 5}
+          isPrintMode={isPrintMode}
+          direction="scale"
+          className="flex items-center justify-between rounded-xl border border-[#C59B3B]/40 bg-[#0E4D36] px-6 py-3.5 text-sm text-[#FAF7F0]"
+        >
           <div className="flex items-center gap-2 font-semibold text-[#DFC070]">
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="h-4.5 w-4.5" />
             <span>المعمارية المعتمدة: Clean Architecture</span>
           </div>
           <span className="text-[#FAF7F0]/85">
             فصل واضح للمسؤوليات يسهل الاختبار، الصيانة، وتكامل طبقات OCR وPostGIS بأمان.
           </span>
-        </div>
+        </KeynoteReveal>
       </div>
     </SlideFrame>
   );
@@ -102,9 +116,11 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
 export const Slide14ProgressTesting: React.FC<SlideComponentProps> = ({
   slide,
   metadata,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[4]?.name || 'الطالب الخامس';
+  const step = isPrintMode ? 99 : visibleStep;
 
   const completedItems = [
     'إعداد الفصول الثلاثة الأولى من وثيقة المشروع.',
@@ -137,88 +153,89 @@ export const Slide14ProgressTesting: React.FC<SlideComponentProps> = ({
   return (
     <SlideFrame slide={slide} speakerName={speaker}>
       <div className="flex h-full flex-col justify-between gap-4">
-        {/* Two-column Actual Progress Split */}
-        <div className="grid flex-1 grid-cols-1 gap-5 md:grid-cols-2">
-          {/* Completed */}
-          <motion.div
-            initial={isPrintMode ? false : { opacity: 0, x: 14 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45 }}
-            className="flex flex-col rounded-xl border border-[#0E4D36]/25 bg-[#FAF7F0] p-5"
+        <div className="grid flex-1 grid-cols-2 gap-6">
+          <KeynoteReveal
+            show={step >= 1}
+            isPrintMode={isPrintMode}
+            direction="right"
+            className="flex flex-col rounded-xl border border-[#0E4D36]/25 bg-[#FAF7F0] p-6"
           >
             <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/12 pb-2.5">
               <div>
                 <div className="text-xs font-semibold text-[#1A7553]">الموقف الفعلي الراهن</div>
-                <h3 className="font-[var(--font-display)] text-base font-bold text-[#0E4D36]">
+                <h3 className="font-[var(--font-display)] text-lg font-bold text-[#0E4D36]">
                   ما تم إنجازه فعلياً
                 </h3>
               </div>
               <CheckCircle2 className="h-5 w-5 text-[#1A7553]" />
             </div>
 
-            <ul className="grid flex-1 grid-cols-1 gap-2 text-xs text-[#1A1D1B]">
+            <ul className="grid flex-1 grid-cols-1 gap-2 text-sm text-[#1A1D1B]">
               {completedItems.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1A7553]" />
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1A7553]" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </KeynoteReveal>
 
-          {/* Remaining */}
-          <motion.div
-            initial={isPrintMode ? false : { opacity: 0, x: -14 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, delay: isPrintMode ? 0 : 0.1 }}
-            className="flex flex-col rounded-xl border border-[#C59B3B]/45 bg-white p-5"
+          <KeynoteReveal
+            show={step >= 2}
+            isPrintMode={isPrintMode}
+            direction="left"
+            className="flex flex-col rounded-xl border border-[#C59B3B]/45 bg-white p-6"
           >
             <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/10 pb-2.5">
               <div>
                 <div className="text-xs font-semibold text-[#C59B3B]">نطاق التنفيذ القادم</div>
-                <h3 className="font-[var(--font-display)] text-base font-bold text-[#1A1D1B]">
+                <h3 className="font-[var(--font-display)] text-lg font-bold text-[#1A1D1B]">
                   ما تبقى من العمل
                 </h3>
               </div>
               <CircleDashed className="h-5 w-5 text-[#C59B3B]" />
             </div>
 
-            <ul className="grid flex-1 grid-cols-1 gap-2.5 text-xs text-[#1A1D1B]">
+            <ul className="grid flex-1 grid-cols-1 gap-3 text-sm text-[#1A1D1B]">
               {remainingItems.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <CircleDashed className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C59B3B]" />
+                <li key={item} className="flex items-start gap-2.5">
+                  <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-[#C59B3B]" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </KeynoteReveal>
         </div>
 
-        {/* Planned Testing Strip */}
-        <div className="rounded-xl border border-[#0E4D36]/20 bg-[#0E4D36] p-4 text-[#FAF7F0]">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <KeynoteReveal
+          show={step >= 3}
+          isPrintMode={isPrintMode}
+          direction="up"
+          className="rounded-xl border border-[#0E4D36]/20 bg-[#0E4D36] p-5 text-[#FAF7F0]"
+        >
+          <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#DFC070]">
               <FlaskConical className="h-4 w-4" />
               <span>خطة الاختبار المقترحة (تُنفذ بعد إتمام مرحلة التطوير)</span>
             </div>
-            <span className="text-[11px] text-[#FAF7F0]/75">
+            <span className="text-xs text-[#FAF7F0]/75">
               خطة مقترحة — لا توجد نتائج اختبار منفذة في هذه المرحلة
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          <div className="grid grid-cols-5 gap-3">
             {plannedTests.map((t, idx) => (
               <div
                 key={t}
-                className="flex items-center gap-2 rounded-lg border border-[#DFC070]/25 bg-[#083323]/65 px-3 py-2 text-xs font-medium"
+                className="flex items-center gap-2 rounded-lg border border-[#DFC070]/25 bg-[#083323]/65 px-3.5 py-2.5 text-xs font-medium"
               >
-                <span className="font-[var(--font-mono)] text-[11px] text-[#DFC070] tabular-nums">
+                <span className="font-[var(--font-mono)] text-xs text-[#DFC070] tabular-nums">
                   0{idx + 1}
                 </span>
                 <span>{t}</span>
               </div>
             ))}
           </div>
-        </div>
+        </KeynoteReveal>
       </div>
     </SlideFrame>
   );
@@ -228,9 +245,11 @@ export const Slide14ProgressTesting: React.FC<SlideComponentProps> = ({
 export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
   metadata,
   assets,
+  visibleStep = 99,
   isPrintMode,
 }) => {
   const speaker = metadata.students[4]?.name || 'الطالب الخامس';
+  const step = isPrintMode ? 99 : visibleStep;
   const logos = [
     { asset: assets.universityLogo, label: 'شعار الجامعة' },
     { asset: assets.projectLogo, label: 'شعار المشروع' },
@@ -238,91 +257,111 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
   ].filter((item) => Boolean(item.asset?.dataUrl));
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0E4D36] px-12 py-8 text-[#FAF7F0]">
+    <div className="relative flex h-[810px] w-[1440px] flex-col justify-between overflow-hidden bg-[#0E4D36] px-14 py-9 text-[#FAF7F0]">
       <IslamicGeometricLattice variant="dark" opacity={0.075} />
-      <div className="pointer-events-none absolute inset-4 rounded-xl border border-[#DFC070]/30" />
+      <div className="pointer-events-none absolute inset-5 rounded-xl border border-[#DFC070]/30" />
 
-      {/* Header */}
       <header className="relative z-10 flex items-end justify-between border-b border-[#DFC070]/25 pb-4">
         <div>
-          <div className="mb-1 flex items-center gap-2.5 text-xs font-medium text-[#DFC070]">
+          <div className="mb-1 flex items-center gap-2.5 text-sm font-medium text-[#DFC070]">
             <span>القسم الخامس: التقنيات والإنجاز والخطة</span>
             <span aria-hidden="true">·</span>
             <span>{speaker}</span>
           </div>
-          <h2 className="font-[var(--font-display)] text-2xl font-bold md:text-3xl">
+          <h2 className="font-[var(--font-display)] text-[34px] font-bold">
             الخطة الزمنية والخاتمة
           </h2>
         </div>
         <div className="text-left">
-          <span className="font-[var(--font-mono)] text-2xl font-semibold text-[#DFC070] tabular-nums">
+          <span className="font-[var(--font-mono)] text-[30px] font-semibold text-[#DFC070] tabular-nums">
             15
           </span>
-          <span className="mr-1.5 text-xs text-[#DFC070]/80">من 15</span>
+          <span className="mr-1.5 text-sm text-[#DFC070]/80">من 15</span>
         </div>
       </header>
 
-      {/* Timeline Section */}
       <div className="relative z-10 my-4">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#DFC070]">
-          <CalendarClock className="h-4 w-4" />
+        <div className="mb-3.5 flex items-center gap-2 text-sm font-semibold text-[#DFC070]">
+          <CalendarClock className="h-4.5 w-4.5" />
           <span>المسار الزمني لمراحل العمل</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
+        <div className="flex items-stretch gap-1">
           {metadata.timelinePhases.map((phase, idx) => {
             const isCompleted = phase.status === 'completed';
+            const cardVisible = step >= (idx < 3 ? 1 : 2);
+            const arrowVisible = step >= (idx < 2 ? 1 : 2);
             return (
-              <motion.div
-                key={phase.id}
-                initial={isPrintMode ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: isPrintMode ? 0 : idx * 0.1 }}
-                className={`flex flex-col justify-between rounded-xl border p-4 ${
-                  isCompleted
-                    ? 'border-[#DFC070] bg-[#1A7553]/40'
-                    : 'border-[#DFC070]/25 bg-[#083323]/65'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-[var(--font-mono)] text-xs font-bold text-[#DFC070] tabular-nums">
-                      0{idx + 1}
-                    </span>
-                    <span className="text-[11px] font-medium text-[#DFC070]">
-                      {phase.timeframe}
-                    </span>
+              <React.Fragment key={phase.id}>
+                <KeynoteReveal
+                  show={cardVisible}
+                  isPrintMode={isPrintMode}
+                  direction="right"
+                  delay={(idx % 3) * 0.08}
+                  className="flex flex-1"
+                >
+                  <div
+                    className={`flex w-full flex-col justify-between rounded-xl border p-4 ${
+                      isCompleted
+                        ? 'border-[#DFC070] bg-[#1A7553]/40'
+                        : 'border-[#DFC070]/25 bg-[#083323]/65'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-[var(--font-mono)] text-xs font-bold text-[#DFC070] tabular-nums">
+                          0{idx + 1}
+                        </span>
+                        <span className="text-xs font-medium text-[#DFC070]">
+                          {phase.timeframe}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-[var(--font-display)] text-sm font-bold text-[#FAF7F0]">
+                        {phase.phaseTitle}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#FAF7F0]/80">
+                        {phase.deliverables}
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="mt-2 font-[var(--font-display)] text-sm font-bold text-[#FAF7F0]">
-                    {phase.phaseTitle}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#FAF7F0]/80">
-                    {phase.deliverables}
-                  </p>
-                </div>
-              </motion.div>
+                </KeynoteReveal>
+
+                {idx < metadata.timelinePhases.length - 1 && (
+                  <KeynoteArrowRTL
+                    show={arrowVisible}
+                    isPrintMode={isPrintMode}
+                    color="#DFC070"
+                    size="sm"
+                    delay={0.08}
+                  />
+                )}
+              </React.Fragment>
             );
           })}
         </div>
       </div>
 
-      {/* Institutional Closing Statement */}
-      <motion.div
-        initial={isPrintMode ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: isPrintMode ? 0 : 0.45 }}
-        className="relative z-10 flex flex-col items-center rounded-2xl border border-[#DFC070]/35 bg-[#083323]/75 px-8 py-6 text-center"
+      <KeynoteReveal
+        show={step >= 3}
+        isPrintMode={isPrintMode}
+        direction="scale"
+        className="relative z-10 flex flex-col items-center rounded-2xl border border-[#DFC070]/35 bg-[#083323]/75 px-10 py-6 text-center"
       >
-        <div className="mb-3 h-px w-24 bg-gradient-to-r from-transparent via-[#DFC070] to-transparent" />
-        <p className="max-w-4xl font-[var(--font-display)] text-lg leading-relaxed font-bold text-[#FAF7F0] md:text-2xl">
+        <div className="mb-3 h-px w-28 bg-gradient-to-r from-transparent via-[#DFC070] to-transparent" />
+        <p className="max-w-4xl font-[var(--font-display)] text-2xl leading-relaxed font-bold text-[#FAF7F0]">
           «إن المحافظة على الوقف لا تبدأ فقط بحفظ وثيقته، بل ببناء منظومة تحفظ الأصل وتوثق بياناته
           وتربط موقعه بإدارته وعوائده وحقوق المستفيدين».
         </p>
-        <p className="mt-3 text-base font-semibold text-[#DFC070]">
+        <p className="mt-3 text-lg font-semibold text-[#DFC070]">
           شكراً لحسن استماعكم، ونتطلع إلى ملاحظاتكم وتوجيهاتكم
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 border-t border-[#DFC070]/20 pt-4 text-xs text-[#FAF7F0]/80">
+        <KeynoteReveal
+          show={step >= 4}
+          isPrintMode={isPrintMode}
+          direction="up"
+          className="mt-5 flex items-center justify-center gap-4 border-t border-[#DFC070]/20 pt-4 text-xs text-[#FAF7F0]/80"
+        >
           <span>{metadata.projectTitle}</span>
           <span aria-hidden="true">·</span>
           <span>{metadata.university}</span>
@@ -332,11 +371,11 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
               src={logo.asset!.dataUrl}
               alt={logo.label}
               referrerPolicy="no-referrer"
-              className="h-8 w-8 rounded bg-white/95 object-contain p-0.5"
+              className="h-9 w-9 rounded bg-white/95 object-contain p-0.5"
             />
           ))}
-        </div>
-      </motion.div>
+        </KeynoteReveal>
+      </KeynoteReveal>
     </div>
   );
 };

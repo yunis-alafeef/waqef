@@ -6,10 +6,29 @@ import { Slide07MethodologyStudy, Slide08Waterfall, Slide09Architecture } from '
 import { Slide10Requirements, Slide11OCR, Slide12GIS } from './SlidesPart4';
 import { Slide13OperationsTech, Slide14ProgressTesting, Slide15TimelineClosing } from './SlidesPart5';
 
+export const SLIDE_MAX_STEPS: Record<number, number> = {
+  1: 4,
+  2: 6,
+  3: 5,
+  4: 4,
+  5: 4,
+  6: 4,
+  7: 4,
+  8: 5,
+  9: 4,
+  10: 3,
+  11: 6,
+  12: 4,
+  13: 5,
+  14: 3,
+  15: 4,
+};
+
 interface SlideRendererProps {
   slide: SlideDefinition;
   metadata: ProjectMetadata;
   assets: Partial<Record<AssetSlotKey, StoredAsset>>;
+  visibleStep?: number;
   isPrintMode?: boolean;
   onReplayOpening?: () => void;
 }
@@ -18,10 +37,11 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
   slide,
   metadata,
   assets,
+  visibleStep = 99,
   isPrintMode = false,
   onReplayOpening,
 }) => {
-  const props = { slide, metadata, assets, isPrintMode, onReplayOpening };
+  const props = { slide, metadata, assets, visibleStep, isPrintMode, onReplayOpening };
 
   switch (slide.id) {
     case 1:

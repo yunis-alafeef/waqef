@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AssetSlotKey, ProjectMetadata, SlideDefinition, StoredAsset } from '../types/presentation';
 import { SlideRenderer } from './slides/SlideRenderer';
+import { ScaledSlideStage } from './ScaledSlideStage';
 
 interface PresenterConsoleProps {
   slides: SlideDefinition[];
@@ -96,7 +97,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
 
         {/* Timers & Controls */}
         <div className="flex flex-wrap items-center gap-4">
-          {/* Speaker 3:00 Countdown */}
           <div
             className={`flex items-center gap-2.5 rounded-lg border px-3 py-1.5 ${
               isOvertime
@@ -119,7 +119,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
             )}
           </div>
 
-          {/* Total 15:00 Presentation Clock */}
           <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/25 px-3 py-1.5 text-xs">
             <span className="text-white/65">الوقت الكلي:</span>
             <span className="font-[var(--font-mono)] text-sm font-semibold text-[#DFC070] tabular-nums">
@@ -127,7 +126,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
             </span>
           </div>
 
-          {/* Timer Buttons */}
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -140,7 +138,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
             <button
               type="button"
               onClick={onResetSpeakerTimer}
-              title="تصفير مؤقت المتحدث (3:00)"
               className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-white/85 transition-colors hover:bg-white/15"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -149,7 +146,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
             <button
               type="button"
               onClick={onResetAllTimers}
-              title="تصفير كامل المؤقتات"
               className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/15"
             >
               تصفير الكل
@@ -163,7 +159,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#DFC070]/40 px-3 py-1.5 text-xs font-medium text-[#DFC070] transition-colors hover:bg-[#DFC070] hover:text-[#0B291E]"
-                title="فتح في نافذة مستقلة للشاشة الثانية مع مزامنة فورية"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>نافذة مستقلة للشاشة الثانية</span>
@@ -185,9 +180,7 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
 
       {/* Main Split Workspace */}
       <div className="grid flex-1 grid-cols-12 gap-5 overflow-hidden p-5">
-        {/* Right Side: Script & Speaker Notes */}
         <div className="col-span-12 flex flex-col gap-4 overflow-y-auto pr-1 waqf-scroll lg:col-span-7">
-          {/* Overtime Alert Banner */}
           {isOvertime && (
             <div className="flex items-center justify-between rounded-xl border border-red-400/50 bg-red-950/70 px-4 py-3 text-sm text-red-100">
               <div className="flex items-center gap-2.5">
@@ -197,13 +190,12 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
                   <strong className="font-[var(--font-mono)] tabular-nums">
                     {formatTime(Math.abs(speakerRemaining))}
                   </strong>
-                  . يُنصح بالانتقال السريع إلى النقطة الختامية.
+                  .
                 </span>
               </div>
             </div>
           )}
 
-          {/* Suggested Script */}
           <section className="rounded-xl border border-[#DFC070]/25 bg-[#19221E] p-5">
             <div className="mb-2.5 flex items-center justify-between">
               <span className="text-xs font-semibold text-[#DFC070]">
@@ -216,7 +208,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
             <p className="text-lg leading-[1.9] text-[#FAF7F0]">{currentSlide.suggestedScript}</p>
           </section>
 
-          {/* Speaker Notes */}
           <section className="rounded-xl border border-white/10 bg-[#171D1A] p-5">
             <div className="mb-3 text-xs font-semibold text-[#DFC070]">ملاحظات المتحدث المركزة</div>
             <ul className="space-y-2.5 text-sm leading-relaxed text-white/85">
@@ -237,7 +228,6 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
             )}
           </section>
 
-          {/* Slide Navigation Strip */}
           <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#171D1A] px-4 py-3">
             <button
               type="button"
@@ -278,34 +268,32 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
           </div>
         </div>
 
-        {/* Left Side: Current Slide Thumbnail + Next Slide Preview */}
-        <div className="col-span-12 flex flex-col gap-4 overflow-y-auto waqf-scroll lg:col-span-5">
-          {/* Current Slide Live Preview */}
-          <div className="rounded-xl border border-white/15 bg-[#171D1A] p-3">
+        {/* Left Side: Current Slide & Next Slide Scaled Previews */}
+        <div className="col-span-12 flex flex-col gap-4 overflow-hidden lg:col-span-5">
+          <div className="flex flex-1 flex-col rounded-xl border border-white/15 bg-[#171D1A] p-3">
             <div className="mb-2 flex items-center justify-between text-xs text-white/70">
               <span>الشريحة المعروضة للجنة الآن</span>
               <span className="font-[var(--font-mono)] text-[#DFC070] tabular-nums">
                 {currentSlide.numberLabel} / 15
               </span>
             </div>
-            <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-white">
-              <div className="pointer-events-none h-[810px] w-[1440px] origin-top-right scale-[0.34] xl:scale-[0.39]">
+            <div className="min-h-0 flex-1">
+              <ScaledSlideStage isFullscreen>
                 <SlideRenderer
                   slide={currentSlide}
                   metadata={metadata}
                   assets={assets}
                   isPrintMode
                 />
-              </div>
+              </ScaledSlideStage>
             </div>
           </div>
 
-          {/* Next Slide Preview */}
-          <div className="flex-1 rounded-xl border border-[#DFC070]/25 bg-[#171D1A] p-3">
+          <div className="flex flex-1 flex-col rounded-xl border border-[#DFC070]/25 bg-[#171D1A] p-3">
             <div className="mb-2 flex items-center justify-between text-xs text-[#DFC070]">
               <span>معاينة الشريحة التالية</span>
               {nextSlide ? (
-                <span className="font-[var(--font-mono)] tabular-nums">
+                <span className="truncate font-[var(--font-mono)] tabular-nums">
                   {nextSlide.numberLabel} — {nextSlide.title}
                 </span>
               ) : (
@@ -313,18 +301,18 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
               )}
             </div>
             {nextSlide ? (
-              <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-white">
-                <div className="pointer-events-none h-[810px] w-[1440px] origin-top-right scale-[0.34] xl:scale-[0.39]">
+              <div className="min-h-0 flex-1">
+                <ScaledSlideStage isFullscreen>
                   <SlideRenderer
                     slide={nextSlide}
                     metadata={metadata}
                     assets={assets}
                     isPrintMode
                   />
-                </div>
+                </ScaledSlideStage>
               </div>
             ) : (
-              <div className="flex aspect-video items-center justify-center rounded-lg border border-dashed border-white/15 text-xs text-white/50">
+              <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-white/15 text-xs text-white/50">
                 هذه هي الشريحة الختامية من العرض.
               </div>
             )}
