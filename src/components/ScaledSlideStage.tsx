@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 interface ScaledSlideStageProps {
   children: React.ReactNode;
   isFullscreen?: boolean;
+  backgroundColor?: string;
 }
 
 export const SLIDE_BASE_WIDTH = 1440;
@@ -11,6 +12,7 @@ export const SLIDE_BASE_HEIGHT = 810;
 export const ScaledSlideStage: React.FC<ScaledSlideStageProps> = ({
   children,
   isFullscreen = false,
+  backgroundColor = '#FAF7F0',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number>(0.65);
@@ -52,8 +54,10 @@ export const ScaledSlideStage: React.FC<ScaledSlideStageProps> = ({
         style={{
           width: `${scaledW}px`,
           height: `${scaledH}px`,
+          backgroundColor,
+          transition: 'background-color 300ms ease',
         }}
-        className={`relative shrink-0 overflow-hidden bg-white transition-shadow duration-300 ${
+        className={`relative shrink-0 overflow-hidden ${
           isFullscreen
             ? ''
             : 'rounded-xl border border-[#0E4D36]/15 shadow-[0_18px_48px_rgba(14,77,54,0.13)]'

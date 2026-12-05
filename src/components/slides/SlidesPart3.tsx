@@ -17,15 +17,16 @@ import {
 } from 'lucide-react';
 import { SlideComponentProps } from './SlidesPart1';
 import { SlideFrame } from './SlideFrame';
-import { KEYNOTE_EASE, KeynoteReveal } from './MotionPrimitives';
+import { EASE_OUT_LUX, KeynoteReveal } from './MotionPrimitives';
 
 /* SLIDE 07 — كيف درسنا المشكلة؟ */
-export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
+export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[2]?.name || 'الطالب الثالث';
   const step = isPrintMode ? 99 : visibleStep;
@@ -63,7 +64,7 @@ export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-4">
         <div className="grid flex-1 grid-cols-2 gap-5">
           {methods.map((m, idx) => {
@@ -73,7 +74,7 @@ export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
                 key={m.num}
                 show={step >= idx + 1}
                 isPrintMode={isPrintMode}
-                direction="up"
+                delay={0.04}
                 className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-6"
               >
                 <div>
@@ -116,8 +117,7 @@ export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
         <KeynoteReveal
           show={step >= 4}
           isPrintMode={isPrintMode}
-          direction="up"
-          delay={0.12}
+          delay={0.06}
           className="flex items-center justify-between rounded-xl border border-[#0E4D36]/15 bg-white px-6 py-3.5 text-sm text-[#525B55]"
         >
           <span className="font-semibold text-[#0E4D36]">النتيجة المنهجية</span>
@@ -129,14 +129,16 @@ export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide07MethodologyStudy.displayName = 'Slide07MethodologyStudy';
 
 /* SLIDE 08 — منهجية تطوير النظام (Waterfall Model) */
-export const Slide08Waterfall: React.FC<SlideComponentProps> = ({
+export const Slide08Waterfall: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[2]?.name || 'الطالب الثالث';
   const step = isPrintMode ? 99 : visibleStep;
@@ -180,7 +182,7 @@ export const Slide08Waterfall: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-4">
         <div className="relative flex flex-1 flex-col justify-center gap-2">
           {stages.map((stage, idx) => (
@@ -188,7 +190,7 @@ export const Slide08Waterfall: React.FC<SlideComponentProps> = ({
               <KeynoteReveal
                 show={step >= idx + 1}
                 isPrintMode={isPrintMode}
-                direction="right"
+                delay={0.04}
                 style={{ marginRight: `${idx * 4}%` }}
                 className={`relative flex items-center justify-between gap-4 rounded-xl border px-6 py-3 ${
                   stage.current
@@ -231,8 +233,7 @@ export const Slide08Waterfall: React.FC<SlideComponentProps> = ({
         <KeynoteReveal
           show={step >= 5}
           isPrintMode={isPrintMode}
-          direction="up"
-          delay={0.1}
+          delay={0.06}
           className="rounded-xl border border-[#C59B3B]/45 bg-white px-6 py-3.5 text-sm leading-relaxed text-[#1A1D1B]"
         >
           <span className="font-bold text-[#0E4D36]">توضيح منهجي: </span>
@@ -242,15 +243,17 @@ export const Slide08Waterfall: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide08Waterfall.displayName = 'Slide08Waterfall';
 
 /* SLIDE 09 — التصور العام للمنصة الرقمية (شريحة محورية) */
-export const Slide09Architecture: React.FC<SlideComponentProps> = ({
+export const Slide09Architecture: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[2]?.name || 'الطالب الثالث';
   const step = isPrintMode ? 99 : visibleStep;
@@ -273,7 +276,7 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
   const ry = 172;
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-2">
         <div className="flex items-center justify-between text-xs text-[#DFC070]">
           <span>تصور معماري مقترح لمنظومة موحدة مترابطة</span>
@@ -302,7 +305,7 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
               strokeDasharray="6 4"
               initial={isPrintMode ? false : { opacity: 0 }}
               animate={{ opacity: step >= 2 ? 1 : 0 }}
-              transition={{ duration: 0.6, ease: KEYNOTE_EASE }}
+              transition={{ duration: 0.38, ease: EASE_OUT_LUX }}
             />
 
             {modules.map((mod, idx) => {
@@ -327,18 +330,18 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
                       : { pathLength: 0, opacity: 0 }
                   }
                   transition={{
-                    duration: 0.55,
-                    delay: isPrintMode ? 0 : (idx % 4) * 0.08,
-                    ease: KEYNOTE_EASE,
+                    duration: 0.6,
+                    delay: isPrintMode ? 0 : 0.04 + (idx % 4) * 0.06,
+                    ease: EASE_OUT_LUX,
                   }}
                 />
               );
             })}
 
             <motion.g
-              initial={isPrintMode ? false : { opacity: 0, scale: 0.9 }}
+              initial={isPrintMode ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, ease: KEYNOTE_EASE }}
+              transition={{ duration: 0.38, ease: EASE_OUT_LUX }}
             >
               <circle cx={cx} cy={cy} r="82" fill="#083323" stroke="#DFC070" strokeWidth="2.5" />
               <circle
@@ -395,14 +398,14 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
                   key={mod.name}
                   className="cursor-pointer"
                   onClick={() => setSelectedIdx(isActive ? null : idx)}
-                  initial={isPrintMode ? false : { opacity: 0, scale: 0.92 }}
+                  initial={isPrintMode ? false : { opacity: 0, y: 10 }}
                   animate={
-                    modVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }
+                    modVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }
                   }
                   transition={{
-                    duration: 0.45,
-                    delay: isPrintMode ? 0 : (idx % 4) * 0.08 + 0.14,
-                    ease: KEYNOTE_EASE,
+                    duration: 0.38,
+                    delay: isPrintMode ? 0 : 0.04 + (idx % 4) * 0.06,
+                    ease: EASE_OUT_LUX,
                   }}
                 >
                   <rect
@@ -434,4 +437,5 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide09Architecture.displayName = 'Slide09Architecture';

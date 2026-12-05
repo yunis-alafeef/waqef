@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,15 +15,16 @@ import {
 } from 'lucide-react';
 import { DEFAULT_PROJECT_METADATA, SLIDES } from './data/defaultContent';
 import { loadAllAssets, loadProjectMetadata } from './services/assetDb';
-import { AssetSlotKey, ProjectMetadata, StoredAsset, SyncMessage } from './types/presentation';
+import { AssetSlotKey, ProjectMetadata, SlideDefinition, StoredAsset, SyncMessage } from './types/presentation';
 import { CinematicOpening } from './components/CinematicOpening';
 import { SLIDE_MAX_STEPS, SlideRenderer } from './components/slides/SlideRenderer';
-import { KEYNOTE_EASE } from './components/slides/MotionPrimitives';
+import { EASE_CURTAIN, EASE_IN_QUICK, EASE_OUT_LUX } from './components/slides/MotionPrimitives';
 import { PresenterConsole } from './components/PresenterConsole';
 import { AssetStudioModal } from './components/AssetStudioModal';
 import { SlideOverviewModal } from './components/SlideOverviewModal';
 import { PrintDeckView } from './components/PrintDeckView';
 import { ScaledSlideStage } from './components/ScaledSlideStage';
+import { IslamicGeometricLattice } from './components/visuals/IslamicMotifs';
 
 const SYNC_CHANNEL_NAME = 'waqf_ibb_presentation_sync_v1';
 
@@ -33,11 +34,105 @@ function formatClock(seconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+interface SlideStageItemProps {
+  slide: SlideDefinition;
+  direction: number;
+  visibleStep: number;
+  metadata: ProjectMetadata;
+  assets: Partial<Record<AssetSlotKey, StoredAsset>>;
+  prefersReducedMotion: boolean;
+  onReplayOpening: () => void;
+}
+
+const UNIFIED_SLIDE_VARIANTS = {
+  enter: (dir: number) => ({
+    opacity: 0,
+    y: dir > 0 ? 14 : -14,
+    scale: 0.985,
+  }),
+  center: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.48, delay: 0.06, ease: EASE_OUT_LUX },
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    y: dir > 0 ? -8 : 8,
+    scale: 0.995,
+    transition: { duration: 0.22, ease: EASE_IN_QUICK },
+  }),
+};
+
+const REDUCED_SLIDE_VARIANTS = {
+  enter: { opacity: 0 },
+  center: { opacity: 1, transition: { duration: 0.2 } },
+  exit: { opacity: 0, transition: { duration: 0.2 } },
+};
+
+const SlideStageItem: React.FC<SlideStageItemProps> = React.memo(({
+  slide,
+  direction,
+  visibleStep,
+  metadata,
+  assets,
+  prefersReducedMotion,
+  onReplayOpening,
+}) => {
+  const isPresent = useIsPresent();
+  const frozenStepRef = useRef<number>(visibleStep);
+  const [isAnimating, setIsAnimating] = useState<boolean>(false);
+
+  if (isPresent) {
+    frozenStepRef.current = visibleStep;
+  }
+
+  const effectiveStep = isPresent ? visibleStep : frozenStepRef.current;
+
+  return (
+    <motion.div
+      custom={direction}
+      variants={prefersReducedMotion ? REDUCED_SLIDE_VARIANTS : UNIFIED_SLIDE_VARIANTS}
+      initial="enter"
+      animate="center"
+      exit="exit"
+      onAnimationStart={() => setIsAnimating(true)}
+      onAnimationComplete={() => setIsAnimating(false)}
+      style={{
+        transformOrigin: 'center',
+        willChange: isAnimating ? 'transform, opacity' : 'auto',
+        zIndex: isPresent ? 1 : 0,
+        pointerEvents: isPresent ? 'auto' : 'none',
+      }}
+      className="absolute inset-0 h-[810px] w-[1440px]"
+    >
+      <SlideRenderer
+        slide={slide}
+        metadata={metadata}
+        assets={assets}
+        visibleStep={effectiveStep}
+        hideStaticChrome
+        onReplayOpening={onReplayOpening}
+      />
+    </motion.div>
+  );
+});
+SlideStageItem.displayName = 'SlideStageItem';
+
+interface CurtainData {
+  key: number;
+  sectionTitle: string;
+  speakerName: string;
+  phase: 'in' | 'out';
+}
+
 export default function App() {
   const isStandalonePresenter = useMemo(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('mode') === 'presenter';
   }, []);
+
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   const [metadata, setMetadata] = useState<ProjectMetadata>(DEFAULT_PROJECT_METADATA);
   const [assets, setAssets] = useState<Partial<Record<AssetSlotKey, StoredAsset>>>({});
@@ -47,9 +142,12 @@ export default function App() {
   const [direction, setDirection] = useState<number>(1);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
-  // Progressive element/arrow reveal mode: auto-cascade by default, or manual click-by-click
+  // Progressive reveal bound synchronously to slideId to eliminate first-frame flicker
   const [manualStepMode, setManualStepMode] = useState<boolean>(false);
-  const [visibleStep, setVisibleStep] = useState<number>(1);
+  const [reveal, setReveal] = useState<{ slideId: number; step: number }>({
+    slideId: SLIDES[0].id,
+    step: 1,
+  });
 
   const [showPresenterOverlay, setShowPresenterOverlay] = useState<boolean>(false);
   const [showAssetStudio, setShowAssetStudio] = useState<boolean>(false);
@@ -60,14 +158,62 @@ export default function App() {
   const [totalElapsedSeconds, setTotalElapsedSeconds] = useState<number>(0);
   const [speakerElapsedSeconds, setSpeakerElapsedSeconds] = useState<number>(0);
 
-  const [speakerTransitionBanner, setSpeakerTransitionBanner] = useState<string | null>(null);
+  const [curtain, setCurtain] = useState<CurtainData | null>(null);
+  const [comingFromOpening, setComingFromOpening] = useState<boolean>(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const prevSpeakerIdRef = useRef<number>(SLIDES[0].speakerId);
+  const stepTimersRef = useRef<number[]>([]);
+  const curtainTimersRef = useRef<number[]>([]);
+  const lastNavTimeRef = useRef<number>(0);
+  const curtainCounterRef = useRef<number>(0);
+  const decodedUrlsRef = useRef<Set<string>>(new Set());
 
   const currentSlide = SLIDES[currentSlideIndex];
   const maxStepsForSlide = SLIDE_MAX_STEPS[currentSlide.id] ?? 4;
+  const visibleStep = reveal.slideId === currentSlide.id ? reveal.step : 1;
+
+  // Keep latest state in refs for BroadcastChannel listener
+  const syncStateRef = useRef({ currentSlideIndex, totalElapsedSeconds, isTimerRunning });
+  syncStateRef.current = { currentSlideIndex, totalElapsedSeconds, isTimerRunning };
+
+  const clearStepTimers = useCallback(() => {
+    stepTimersRef.current.forEach((id) => window.clearTimeout(id));
+    stepTimersRef.current = [];
+  }, []);
+
+  const clearCurtainTimers = useCallback(() => {
+    curtainTimersRef.current.forEach((id) => window.clearTimeout(id));
+    curtainTimersRef.current = [];
+  }, []);
+
+  const scheduleAutoSteps = useCallback(
+    (slideId: number, fromStep: number, maxSteps: number, delayOffset = 0) => {
+      clearStepTimers();
+      if (manualStepMode || isStandalonePresenter || fromStep >= maxSteps) return;
+
+      const timers: number[] = [];
+      for (let s = Math.max(2, fromStep + 1); s <= maxSteps; s++) {
+        const delayMs = delayOffset + 320 + (s - 2) * 140;
+        timers.push(
+          window.setTimeout(() => {
+            setReveal((prev) => (prev.slideId === slideId ? { slideId, step: s } : prev));
+          }, delayMs)
+        );
+      }
+      stepTimersRef.current = timers;
+    },
+    [clearStepTimers, manualStepMode, isStandalonePresenter]
+  );
+
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      clearStepTimers();
+      clearCurtainTimers();
+    };
+  }, [clearStepTimers, clearCurtainTimers]);
 
   // Load persisted metadata & IndexedDB assets
   useEffect(() => {
@@ -84,19 +230,47 @@ export default function App() {
     };
   }, []);
 
-  // Auto-cascade progressive elements & SVG arrows smoothly on slide entry
+  // Preload & decode images and warm fonts for adjacent slides
   useEffect(() => {
-    if (showOpening || isStandalonePresenter) return;
-    setVisibleStep(1);
-
-    if (manualStepMode) return;
-
-    const timers: number[] = [];
-    for (let s = 2; s <= maxStepsForSlide; s++) {
-      timers.push(window.setTimeout(() => setVisibleStep(s), (s - 1) * 520));
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.catch(() => {});
     }
-    return () => timers.forEach((id) => window.clearTimeout(id));
-  }, [currentSlideIndex, showOpening, manualStepMode, maxStepsForSlide, isStandalonePresenter]);
+    const preloadAssets = (slotKeys: AssetSlotKey[]) => {
+      slotKeys.forEach((key) => {
+        const url = assets[key]?.dataUrl;
+        if (!url || decodedUrlsRef.current.has(url)) return;
+        decodedUrlsRef.current.add(url);
+        const img = new Image();
+        img.src = url;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    };
+
+    const slideAssetMap: Record<number, AssetSlotKey[]> = {
+      1: ['universityLogo', 'collegeLogo', 'departmentLogo', 'projectLogo', 'awqafLogo', 'ibbPhoto', 'mapPhoto', 'waqfDocument'],
+      2: ['waqfDocument', 'propertyPhoto'],
+      5: ['ibbPhoto'],
+      6: ['previousStudiesPhoto'],
+      7: ['fieldInspectionPhoto'],
+      9: ['projectLogo'],
+      11: ['waqfDocument'],
+      12: ['mapPhoto'],
+      15: ['universityLogo', 'projectLogo', 'awqafLogo'],
+    };
+
+    const targetSlides = [
+      SLIDES[currentSlideIndex]?.id,
+      SLIDES[currentSlideIndex + 1]?.id,
+      SLIDES[currentSlideIndex - 1]?.id,
+    ].filter((id): id is number => Boolean(id));
+
+    targetSlides.forEach((slideId) => {
+      const keys = slideAssetMap[slideId];
+      if (keys) preloadAssets(keys);
+    });
+  }, [currentSlideIndex, assets]);
 
   // BroadcastChannel synchronization between main presentation & standalone presenter tab
   useEffect(() => {
@@ -107,17 +281,20 @@ export default function App() {
     channel.onmessage = (event: MessageEvent<SyncMessage>) => {
       const msg = event.data;
       if (msg.type === 'SLIDE_CHANGE') {
+        clearStepTimers();
+        const target = SLIDES[msg.slideIndex] ?? SLIDES[0];
         setShowOpening(false);
         setCurrentSlideIndex(msg.slideIndex);
+        setReveal({ slideId: target.id, step: SLIDE_MAX_STEPS[target.id] ?? 4 });
       } else if (msg.type === 'TIMER_STATE') {
         setTotalElapsedSeconds(msg.elapsedSeconds);
         setIsTimerRunning(msg.isRunning);
       } else if (msg.type === 'REQUEST_STATE' && !isStandalonePresenter) {
         channel.postMessage({
           type: 'FULL_STATE',
-          slideIndex: currentSlideIndex,
-          elapsedSeconds: totalElapsedSeconds,
-          isRunning: isTimerRunning,
+          slideIndex: syncStateRef.current.currentSlideIndex,
+          elapsedSeconds: syncStateRef.current.totalElapsedSeconds,
+          isRunning: syncStateRef.current.isTimerRunning,
         } satisfies SyncMessage);
       } else if (msg.type === 'FULL_STATE' && isStandalonePresenter) {
         setCurrentSlideIndex(msg.slideIndex);
@@ -134,22 +311,7 @@ export default function App() {
       channel.close();
       channelRef.current = null;
     };
-  }, [isStandalonePresenter, currentSlideIndex, totalElapsedSeconds, isTimerRunning]);
-
-  // Speaker change detection: reset per-speaker timer & display brief handoff banner
-  useEffect(() => {
-    const slide = SLIDES[currentSlideIndex];
-    if (slide.speakerId !== prevSpeakerIdRef.current) {
-      prevSpeakerIdRef.current = slide.speakerId;
-      setSpeakerElapsedSeconds(0);
-      const nextSpeaker = metadata.students.find((s) => s.id === slide.speakerId);
-      if (nextSpeaker && !showOpening && !isStandalonePresenter) {
-        setSpeakerTransitionBanner(`${nextSpeaker.name} — ${nextSpeaker.sectionTitle}`);
-        const id = window.setTimeout(() => setSpeakerTransitionBanner(null), 2600);
-        return () => window.clearTimeout(id);
-      }
-    }
-  }, [currentSlideIndex, metadata.students, showOpening, isStandalonePresenter]);
+  }, [isStandalonePresenter, clearStepTimers]);
 
   // Presentation timers tick
   useEffect(() => {
@@ -177,51 +339,193 @@ export default function App() {
     } satisfies SyncMessage);
   }, []);
 
+  const dismissCurtain = useCallback(() => {
+    clearCurtainTimers();
+    setCurtain(null);
+    // If auto mode is waiting for curtain lift, trigger steps immediately
+    if (!manualStepMode && !isStandalonePresenter) {
+      const activeSlide = SLIDES[syncStateRef.current.currentSlideIndex];
+      const maxSteps = SLIDE_MAX_STEPS[activeSlide.id] ?? 4;
+      setReveal((prev) => {
+        const currentStep = prev.slideId === activeSlide.id ? prev.step : 1;
+        if (currentStep < maxSteps) {
+          scheduleAutoSteps(activeSlide.id, currentStep, maxSteps, 0);
+        }
+        return prev;
+      });
+    }
+  }, [clearCurtainTimers, manualStepMode, isStandalonePresenter, scheduleAutoSteps]);
+
+  const completeOpening = useCallback(() => {
+    clearStepTimers();
+    clearCurtainTimers();
+    setCurtain(null);
+    const firstSlide = SLIDES[0];
+    const maxSteps = SLIDE_MAX_STEPS[firstSlide.id] ?? 4;
+    prevSpeakerIdRef.current = firstSlide.speakerId;
+    setComingFromOpening(true);
+    setDirection(1);
+    setShowOpening(false);
+    setCurrentSlideIndex(0);
+    setReveal({ slideId: firstSlide.id, step: 1 });
+    broadcastSlide(0);
+    if (!isTimerRunning) setIsTimerRunning(true);
+    scheduleAutoSteps(firstSlide.id, 1, maxSteps, 180);
+  }, [clearStepTimers, clearCurtainTimers, broadcastSlide, isTimerRunning, scheduleAutoSteps]);
+
   const goToSlide = useCallback(
     (nextIndex: number) => {
       const clamped = Math.max(0, Math.min(SLIDES.length - 1, nextIndex));
-      setDirection(clamped >= currentSlideIndex ? 1 : -1);
+      const targetSlide = SLIDES[clamped];
+      const targetMaxSteps = SLIDE_MAX_STEPS[targetSlide.id] ?? 4;
+
+      const now = performance.now();
+      const isRapidNav = now - lastNavTimeRef.current < 300;
+      lastNavTimeRef.current = now;
+
+      const wasOpening = showOpening;
+      const isBackward = !wasOpening && clamped < currentSlideIndex;
+      const speakerChanged = !wasOpening && targetSlide.speakerId !== prevSpeakerIdRef.current;
+
+      clearStepTimers();
+      clearCurtainTimers();
+      setComingFromOpening(false);
+
+      if (targetSlide.speakerId !== prevSpeakerIdRef.current) {
+        prevSpeakerIdRef.current = targetSlide.speakerId;
+        setSpeakerElapsedSeconds(0);
+      }
+
+      const shouldShowCurtain =
+        speakerChanged && !isRapidNav && !prefersReducedMotion && !isStandalonePresenter;
+
+      const initialStep = isRapidNav || isBackward ? targetMaxSteps : 1;
+
+      setDirection(wasOpening || clamped >= currentSlideIndex ? 1 : -1);
       setShowOpening(false);
       setCurrentSlideIndex(clamped);
+      setReveal({ slideId: targetSlide.id, step: initialStep });
       broadcastSlide(clamped);
+
+      if (shouldShowCurtain) {
+        const nextSpeaker = metadata.students.find((s) => s.id === targetSlide.speakerId);
+        if (nextSpeaker) {
+          const curtainId = ++curtainCounterRef.current;
+          setCurtain({
+            key: curtainId,
+            sectionTitle: nextSpeaker.sectionTitle,
+            speakerName: nextSpeaker.name,
+            phase: 'in',
+          });
+          curtainTimersRef.current = [
+            window.setTimeout(() => {
+              setCurtain((prev) => (prev && prev.key === curtainId ? { ...prev, phase: 'out' } : prev));
+            }, 920),
+            window.setTimeout(() => {
+              setCurtain((prev) => (prev && prev.key === curtainId ? null : prev));
+            }, 1340),
+          ];
+          if (initialStep < targetMaxSteps) {
+            scheduleAutoSteps(targetSlide.id, initialStep, targetMaxSteps, 920);
+          }
+          return;
+        }
+      } else {
+        setCurtain(null);
+      }
+
+      if (initialStep < targetMaxSteps) {
+        scheduleAutoSteps(targetSlide.id, initialStep, targetMaxSteps, 0);
+      }
     },
-    [currentSlideIndex, broadcastSlide]
+    [
+      showOpening,
+      currentSlideIndex,
+      clearStepTimers,
+      clearCurtainTimers,
+      prefersReducedMotion,
+      isStandalonePresenter,
+      metadata.students,
+      broadcastSlide,
+      scheduleAutoSteps,
+    ]
   );
 
   const nextSlide = useCallback(() => {
     if (showOpening) {
-      setShowOpening(false);
-      setCurrentSlideIndex(0);
-      broadcastSlide(0);
+      completeOpening();
       return;
     }
+
     if (manualStepMode && visibleStep < maxStepsForSlide) {
-      setVisibleStep((s) => Math.min(maxStepsForSlide, s + 1));
+      if (curtain) {
+        dismissCurtain();
+      }
+      lastNavTimeRef.current = performance.now();
+      setReveal({ slideId: currentSlide.id, step: Math.min(maxStepsForSlide, visibleStep + 1) });
       return;
     }
+
     if (currentSlideIndex < SLIDES.length - 1) {
       goToSlide(currentSlideIndex + 1);
+    } else if (curtain) {
+      dismissCurtain();
     }
   }, [
     showOpening,
+    completeOpening,
     manualStepMode,
     visibleStep,
     maxStepsForSlide,
+    curtain,
+    dismissCurtain,
+    currentSlide.id,
     currentSlideIndex,
     goToSlide,
-    broadcastSlide,
   ]);
 
   const prevSlide = useCallback(() => {
     if (showOpening) return;
     if (manualStepMode && visibleStep > 1) {
-      setVisibleStep((s) => Math.max(1, s - 1));
+      if (curtain) dismissCurtain();
+      lastNavTimeRef.current = performance.now();
+      setReveal({ slideId: currentSlide.id, step: Math.max(1, visibleStep - 1) });
       return;
     }
     if (currentSlideIndex > 0) {
       goToSlide(currentSlideIndex - 1);
+    } else if (curtain) {
+      dismissCurtain();
     }
-  }, [showOpening, manualStepMode, visibleStep, currentSlideIndex, goToSlide]);
+  }, [showOpening, manualStepMode, visibleStep, curtain, dismissCurtain, currentSlide.id, currentSlideIndex, goToSlide]);
+
+  const toggleManualStepMode = useCallback(() => {
+    setManualStepMode((prev) => {
+      const next = !prev;
+      clearStepTimers();
+      if (!next && !showOpening && !isStandalonePresenter) {
+        // Switching back to auto mode: finish remaining steps quickly
+        const activeSlide = SLIDES[syncStateRef.current.currentSlideIndex];
+        const maxSteps = SLIDE_MAX_STEPS[activeSlide.id] ?? 4;
+        setReveal((r) => {
+          const cur = r.slideId === activeSlide.id ? r.step : 1;
+          if (cur < maxSteps) {
+            const timers: number[] = [];
+            for (let s = cur + 1; s <= maxSteps; s++) {
+              timers.push(
+                window.setTimeout(() => {
+                  setReveal((p) => (p.slideId === activeSlide.id ? { slideId: activeSlide.id, step: s } : p));
+                }, (s - cur) * 140)
+              );
+            }
+            stepTimersRef.current = timers;
+          }
+          return r;
+        });
+      }
+      return next;
+    });
+  }, [clearStepTimers, showOpening, isStandalonePresenter]);
 
   const toggleFullscreen = useCallback(async () => {
     try {
@@ -273,6 +577,7 @@ export default function App() {
         e.preventDefault();
         toggleFullscreen();
       } else if (e.key === 'Escape') {
+        if (curtain) dismissCurtain();
         if (showPresenterOverlay) setShowPresenterOverlay(false);
         if (showOverview) setShowOverview(false);
       } else if (e.key === 'p' || e.key === 'P') {
@@ -295,6 +600,8 @@ export default function App() {
     showPrintDeck,
     showPresenterOverlay,
     showOverview,
+    curtain,
+    dismissCurtain,
     isStandalonePresenter,
   ]);
 
@@ -338,39 +645,12 @@ export default function App() {
 
   const currentSpeaker =
     metadata.students.find((s) => s.id === currentSlide.speakerId) ?? metadata.students[0];
-
-  const isSpeakerBoundary =
-    currentSlide.id === 4 ||
-    currentSlide.id === 7 ||
-    currentSlide.id === 10 ||
-    currentSlide.id === 13;
-
-  const slideVariants = {
-    enter: (dir: number) => {
-      if (currentSlide.theme === 'dark') {
-        return { opacity: 0, scale: 0.96, x: 0, y: 0 };
-      }
-      if (isSpeakerBoundary) {
-        return { opacity: 0, y: dir > 0 ? 44 : -44, scale: 0.975, x: 0 };
-      }
-      return { opacity: 0, x: dir > 0 ? -56 : 56, y: 0, scale: 0.99 };
-    },
-    center: {
-      opacity: 1,
-      scale: 1,
-      x: 0,
-      y: 0,
-    },
-    exit: (dir: number) => {
-      if (currentSlide.theme === 'dark') {
-        return { opacity: 0, scale: 1.03, x: 0, y: 0 };
-      }
-      if (isSpeakerBoundary) {
-        return { opacity: 0, y: dir > 0 ? -36 : 36, scale: 0.98, x: 0 };
-      }
-      return { opacity: 0, x: dir > 0 ? 48 : -48, y: 0, scale: 0.99 };
-    },
-  };
+  const isDarkSlide = currentSlide.theme === 'dark';
+  const stageBgColor = showOpening
+    ? '#FAF7F0'
+    : isDarkSlide
+      ? '#0E4D36'
+      : '#FAF7F0';
 
   const speakerOrdinals = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'];
 
@@ -383,7 +663,7 @@ export default function App() {
       }`}
       dir="rtl"
     >
-      {/* Top Floating Bar (Matches Screenshot Style) */}
+      {/* Top Floating Bar */}
       {!isFullscreen && (
         <header className="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-4 pt-3 sm:px-6 sm:pt-4">
           {/* Speaker Identity Card */}
@@ -415,7 +695,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => setManualStepMode((m) => !m)}
+              onClick={toggleManualStepMode}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 manualStepMode
                   ? 'bg-[#0E4D36] text-[#FAF7F0]'
@@ -476,59 +756,182 @@ export default function App() {
         </header>
       )}
 
-      {/* Center 16:9 Scaled Presentation Stage (Exact Desktop Layout on Desktop & Mobile!) */}
+      {/* Center 16:9 Scaled Presentation Stage */}
       <main className="relative flex min-h-0 flex-1 items-center justify-center">
-        <ScaledSlideStage isFullscreen={isFullscreen}>
-          {showOpening ? (
-            <CinematicOpening
-              metadata={metadata}
-              assets={assets}
-              onComplete={() => {
-                setShowOpening(false);
-                setCurrentSlideIndex(0);
-                if (!isTimerRunning) setIsTimerRunning(true);
-              }}
-            />
-          ) : (
-            <div className="relative h-[810px] w-[1440px] overflow-hidden bg-[#0E4D36]">
-              <AnimatePresence initial={false} custom={direction}>
+        <ScaledSlideStage isFullscreen={isFullscreen} backgroundColor={stageBgColor}>
+          <div
+            className="relative h-[810px] w-[1440px] overflow-hidden"
+            style={{
+              backgroundColor: stageBgColor,
+              transition: 'background-color 300ms ease',
+            }}
+          >
+            <AnimatePresence initial={false}>
+              {showOpening ? (
                 <motion.div
-                  key={currentSlide.id}
-                  custom={direction}
-                  variants={slideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.56, ease: KEYNOTE_EASE }}
-                  style={{ willChange: 'transform, opacity' }}
-                  className="absolute inset-0 h-[810px] w-[1440px]"
+                  key="cinematic-opening"
+                  initial={{ opacity: 1 }}
+                  animate={{ opacity: 1 }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: prefersReducedMotion ? 0.2 : 0.5, ease: EASE_OUT_LUX },
+                  }}
+                  className="absolute inset-0 z-20 h-[810px] w-[1440px]"
                 >
-                  <SlideRenderer
-                    slide={currentSlide}
+                  <CinematicOpening
                     metadata={metadata}
                     assets={assets}
-                    visibleStep={visibleStep}
-                    onReplayOpening={() => setShowOpening(true)}
+                    onComplete={completeOpening}
                   />
                 </motion.div>
-              </AnimatePresence>
-            </div>
-          )}
-        </ScaledSlideStage>
+              ) : (
+                <motion.div
+                  key="slides-stage"
+                  initial={
+                    comingFromOpening
+                      ? prefersReducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 1.02 }
+                      : false
+                  }
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    transition: { duration: prefersReducedMotion ? 0.2 : 0.5, ease: EASE_OUT_LUX },
+                  }}
+                  style={{ transformOrigin: 'center' }}
+                  className="relative h-[810px] w-[1440px] overflow-hidden"
+                >
+                  <AnimatePresence initial={false} custom={direction}>
+                    <SlideStageItem
+                      key={currentSlide.id}
+                      slide={currentSlide}
+                      direction={direction}
+                      visibleStep={visibleStep}
+                      metadata={metadata}
+                      assets={assets}
+                      prefersReducedMotion={prefersReducedMotion}
+                      onReplayOpening={() => {
+                        clearStepTimers();
+                        clearCurtainTimers();
+                        setCurtain(null);
+                        setComingFromOpening(false);
+                        setShowOpening(true);
+                      }}
+                    />
+                  </AnimatePresence>
 
-        {/* Speaker Transition Toast */}
-        <AnimatePresence>
-          {speakerTransitionBanner && (
-            <motion.div
-              initial={{ opacity: 0, y: -16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              className="pointer-events-none absolute top-4 left-1/2 z-40 -translate-x-1/2 rounded-xl border border-[#DFC070]/60 bg-[#083323]/95 px-6 py-2.5 text-sm font-semibold text-[#FAF7F0] shadow-xl"
-            >
-              {speakerTransitionBanner}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                  {/* Fixed Stage Chrome Overlay (Top Gold Line, Section/Speaker & Animated Number) */}
+                  <div className="pointer-events-none absolute inset-0 z-20">
+                    {/* Top Gold Hairline */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-0 right-0 left-0 h-[3px]"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, rgba(197,155,59,0.15), #C59B3B 50%, rgba(197,155,59,0.15))',
+                      }}
+                    />
+
+                    {/* Fixed Section/Speaker label & Animated Slide Number for content slides (02..15) */}
+                    {currentSlide.id >= 2 && (
+                      <>
+                        <div
+                          className={`absolute top-10 right-14 flex items-center gap-3 text-sm font-medium transition-colors duration-300 ${
+                            isDarkSlide ? 'text-[#DFC070]' : 'text-[#525B55]'
+                          }`}
+                        >
+                          <span className={isDarkSlide ? 'text-[#DFC070]' : 'text-[#0E4D36]'}>
+                            {currentSlide.sectionTitle}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{currentSpeaker.name}</span>
+                        </div>
+
+                        <div
+                          className="absolute top-10 left-14 flex items-baseline gap-1.5"
+                          dir="ltr"
+                        >
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            <motion.span
+                              key={currentSlide.numberLabel}
+                              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                              transition={{
+                                duration: prefersReducedMotion ? 0.2 : 0.25,
+                                ease: EASE_OUT_LUX,
+                              }}
+                              className={`inline-block font-[var(--font-mono)] text-[28px] leading-none font-semibold tabular-nums transition-colors duration-300 ${
+                                isDarkSlide ? 'text-[#DFC070]' : 'text-[#0E4D36]'
+                              }`}
+                            >
+                              {currentSlide.numberLabel}
+                            </motion.span>
+                          </AnimatePresence>
+                          <span
+                            className={`font-[var(--font-mono)] text-sm font-medium tabular-nums transition-colors duration-300 ${
+                              isDarkSlide ? 'text-[#DFC070]/80' : 'text-[#525B55]'
+                            }`}
+                          >
+                            / 15
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Section Transition Curtain (on Speaker Change) */}
+                  <AnimatePresence>
+                    {curtain && (
+                      <motion.div
+                        key={curtain.key}
+                        onClick={dismissCurtain}
+                        initial={{ clipPath: 'inset(0 0 0 100%)' }}
+                        animate={{
+                          clipPath:
+                            curtain.phase === 'in'
+                              ? 'inset(0 0 0 0)'
+                              : 'inset(0 100% 0 0)',
+                        }}
+                        exit={{
+                          clipPath: 'inset(0 100% 0 0)',
+                          transition: { duration: 0.25, ease: EASE_CURTAIN },
+                        }}
+                        transition={{ duration: 0.42, ease: EASE_CURTAIN }}
+                        className="absolute inset-0 z-30 flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0E4D36] px-16 text-center text-[#FAF7F0]"
+                      >
+                        <IslamicGeometricLattice variant="dark" opacity={0.07} />
+                        <div className="relative z-10 flex w-full max-w-3xl flex-col items-center">
+                          <motion.div
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 0.3, delay: 0.2, ease: EASE_OUT_LUX }}
+                            style={{ transformOrigin: 'center' }}
+                            className="mb-6 h-[2px] w-48 bg-[#C59B3B]"
+                          />
+                          <motion.div
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.32, delay: 0.24, ease: EASE_OUT_LUX }}
+                            className="space-y-2.5"
+                          >
+                            <div className="font-[var(--font-display)] text-3xl font-bold text-[#FAF7F0]">
+                              {curtain.sectionTitle}
+                            </div>
+                            <div className="text-xl font-semibold text-[#DFC070]">
+                              {curtain.speakerName}
+                            </div>
+                          </motion.div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </ScaledSlideStage>
 
         {/* Fullscreen Floating Minimal Controls */}
         {isFullscreen && (
@@ -571,11 +974,11 @@ export default function App() {
         )}
       </main>
 
-      {/* Bottom Floating Control Dock (Matches Screenshot Design) */}
+      {/* Bottom Floating Control Dock */}
       {!isFullscreen && (
         <footer className="relative z-30 px-4 pb-3 sm:px-6 sm:pb-4">
           <div className="mx-auto flex max-w-5xl flex-col gap-3 rounded-xl border border-[#0E4D36]/12 bg-white px-4 py-3 shadow-sm">
-            {/* 15 Architectural Slide Progress Squares */}
+            {/* 15 Architectural Slide Progress Squares with smooth layoutId indicator */}
             <div className="flex items-center justify-center gap-1.5 sm:gap-2">
               {SLIDES.map((s, idx) => {
                 const isActive = !showOpening && idx === currentSlideIndex;
@@ -587,14 +990,21 @@ export default function App() {
                     onClick={() => goToSlide(idx)}
                     title={`الشريحة ${s.numberLabel}: ${s.title}`}
                     aria-label={`الانتقال إلى الشريحة ${s.numberLabel}`}
-                    className={`h-2.5 flex-1 max-w-6 rounded-[2px] transition-all ${
-                      isActive
-                        ? 'scale-110 bg-[#C59B3B]'
-                        : isVisited
-                          ? 'bg-[#0E4D36]'
-                          : 'bg-[#D8D3C7] hover:bg-[#B8B0A0]'
+                    className={`relative h-2.5 flex-1 max-w-6 rounded-[2px] transition-colors ${
+                      isVisited ? 'bg-[#0E4D36]' : 'bg-[#D8D3C7] hover:bg-[#B8B0A0]'
                     }`}
-                  />
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="active-slide-indicator"
+                        transition={{
+                          duration: prefersReducedMotion ? 0.2 : 0.4,
+                          ease: EASE_OUT_LUX,
+                        }}
+                        className="absolute inset-0 scale-110 rounded-[2px] bg-[#C59B3B]"
+                      />
+                    )}
+                  </button>
                 );
               })}
             </div>

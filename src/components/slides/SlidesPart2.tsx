@@ -18,11 +18,12 @@ import { SlideFrame } from './SlideFrame';
 import { KeynoteReveal } from './MotionPrimitives';
 
 /* SLIDE 04 — أهمية المشروع والمستفيدون */
-export const Slide04Importance: React.FC<SlideComponentProps> = ({
+export const Slide04Importance: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[1]?.name || 'الطالب الثاني';
   const step = isPrintMode ? 99 : visibleStep;
@@ -59,7 +60,7 @@ export const Slide04Importance: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="grid h-full grid-cols-12 gap-7">
         <div className="col-span-7 flex flex-col justify-between">
           <div className="mb-3 text-sm font-semibold text-[#C59B3B]">
@@ -73,8 +74,7 @@ export const Slide04Importance: React.FC<SlideComponentProps> = ({
                   key={dim.title}
                   show={step >= Math.floor(idx / 2) + 1}
                   isPrintMode={isPrintMode}
-                  direction="up"
-                  delay={(idx % 2) * 0.1}
+                  delay={0.04 + (idx % 2) * 0.06}
                   className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-6"
                 >
                   <div className="flex items-center justify-between">
@@ -116,8 +116,7 @@ export const Slide04Importance: React.FC<SlideComponentProps> = ({
                   key={b.name}
                   show={step >= (idx < 3 ? 3 : 4)}
                   isPrintMode={isPrintMode}
-                  direction="left"
-                  delay={(idx % 3) * 0.08}
+                  delay={0.04 + (idx % 3) * 0.06}
                   className="flex items-center gap-3.5 rounded-lg border border-[#0E4D36]/10 bg-[#FAF7F0] px-4 py-3"
                 >
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#0E4D36]/10 text-[#0E4D36]">
@@ -135,15 +134,17 @@ export const Slide04Importance: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide04Importance.displayName = 'Slide04Importance';
 
 /* SLIDE 05 — أهداف المشروع ونطاقه */
-export const Slide05Objectives: React.FC<SlideComponentProps> = ({
+export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[1]?.name || 'الطالب الثاني';
   const step = isPrintMode ? 99 : visibleStep;
@@ -185,12 +186,11 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-5">
         <KeynoteReveal
           show={step >= 1}
           isPrintMode={isPrintMode}
-          direction="up"
           className="rounded-xl border border-[#0E4D36]/20 bg-[#0E4D36] px-7 py-4 text-[#FAF7F0]"
         >
           <div className="text-xs font-semibold text-[#DFC070]">الهدف العام للمشروع</div>
@@ -208,8 +208,7 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = ({
                 key={obj.num}
                 show={step >= (idx < 2 ? 2 : 3)}
                 isPrintMode={isPrintMode}
-                direction="up"
-                delay={(idx % 2) * 0.1}
+                delay={0.04 + (idx % 2) * 0.06}
                 className="flex items-start gap-4 rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
               >
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
@@ -271,15 +270,17 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide05Objectives.displayName = 'Slide05Objectives';
 
 /* SLIDE 06 — الخلفية النظرية والدراسات السابقة */
-export const Slide06Literature: React.FC<SlideComponentProps> = ({
+export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[1]?.name || 'الطالب الثاني';
   const step = isPrintMode ? 99 : visibleStep;
@@ -293,12 +294,11 @@ export const Slide06Literature: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-4">
         <KeynoteReveal
           show={step >= 1}
           isPrintMode={isPrintMode}
-          direction="up"
           className="rounded-xl border border-[#0E4D36]/15 bg-white p-4"
         >
           <div className="mb-3 flex items-center justify-between">
@@ -377,4 +377,5 @@ export const Slide06Literature: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide06Literature.displayName = 'Slide06Literature';

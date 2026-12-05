@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { AssetSlotKey, ProjectMetadata, StoredAsset } from '../types/presentation';
 import {
@@ -9,6 +9,7 @@ import {
   YemenIbbMap3D,
   YemeniPropertyArchSVG,
 } from './visuals/IslamicMotifs';
+import { EASE_IN_QUICK, EASE_OUT_LUX } from './slides/MotionPrimitives';
 
 interface CinematicOpeningProps {
   metadata: ProjectMetadata;
@@ -24,19 +25,65 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
   onComplete,
 }) => {
   const [stage, setStage] = useState<OpeningStage>(1);
+  const prefersReducedMotion = useReducedMotion();
+  const hasTransitionedRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+
+  const scheduleStages = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [
+      window.setTimeout(() => {
+        hasTransitionedRef.current = true;
+        setStage(2);
+      }, 2400),
+      window.setTimeout(() => setStage(3), 4800),
+      window.setTimeout(() => setStage(4), 7200),
+      window.setTimeout(() => setStage(5), 9800),
+    ];
+  };
 
   useEffect(() => {
-    const timers: number[] = [];
-    timers.push(window.setTimeout(() => setStage(2), 2500));
-    timers.push(window.setTimeout(() => setStage(3), 5000));
-    timers.push(window.setTimeout(() => setStage(4), 7500));
-    timers.push(window.setTimeout(() => setStage(5), 10500));
-    return () => timers.forEach((id) => window.clearTimeout(id));
+    scheduleStages();
+    return () => timersRef.current.forEach((id) => window.clearTimeout(id));
   }, []);
 
-  const replay = () => {
-    setStage(1);
+  const jumpToStage = (nextStage: OpeningStage) => {
+    hasTransitionedRef.current = true;
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    setStage(nextStage);
   };
+
+  const replay = () => {
+    hasTransitionedRef.current = true;
+    setStage(1);
+    scheduleStages();
+  };
+
+  const stageVariants = prefersReducedMotion
+    ? {
+        enter: { opacity: 0 },
+        center: { opacity: 1, transition: { duration: 0.2 } },
+        exit: { opacity: 0, transition: { duration: 0.2 } },
+      }
+    : {
+        enter: { opacity: 0, y: 14, scale: 0.985 },
+        center: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.6, delay: 0.06, ease: EASE_OUT_LUX },
+        },
+        exit: {
+          opacity: 0,
+          y: -10,
+          scale: 0.995,
+          transition: { duration: 0.35, ease: EASE_IN_QUICK },
+        },
+      };
+
+  const initialStage1Transition = prefersReducedMotion
+    ? { duration: 0.2 }
+    : { duration: 0.26, ease: EASE_OUT_LUX };
 
   return (
     <div className="relative flex h-[810px] w-[1440px] flex-col items-center justify-center overflow-hidden bg-[#FAF7F0] text-[#1A1D1B]">
@@ -45,11 +92,11 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
       {/* Subtle gold framing line */}
       <div className="pointer-events-none absolute inset-7 rounded-2xl border border-[#C59B3B]/35" />
 
-      {/* Top academic label */}
+      {/* Top academic label - visible within first 300ms */}
       <motion.div
-        initial={{ opacity: 0, y: -12 }}
+        initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
+        transition={initialStage1Transition}
         className="relative z-10 mb-8 flex items-center gap-3 text-base font-semibold text-[#0E4D36]"
       >
         <span>{metadata.defenseType}</span>
@@ -59,17 +106,27 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
         <span className="text-[#525B55]">نموذج محافظة إب</span>
       </motion.div>
 
-      {/* Camera Pan / Stage Sequence */}
-      <div className="relative z-10 flex h-[450px] w-full max-w-5xl items-center justify-center px-12">
-        <AnimatePresence mode="wait">
+      {/* Camera Pan / Stage Sequence without mode="wait" */}
+      <div className="relative z-10 h-[450px] w-full max-w-5xl">
+        <AnimatePresence initial={true}>
           {stage === 1 && (
             <motion.div
               key="stage-document"
-              initial={{ opacity: 0, scale: 0.86 }}
-              animate={{ opacity: 1, scale: 1.03 }}
-              exit={{ opacity: 0, x: 90, scale: 0.94 }}
-              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center gap-6"
+              initial={
+                hasTransitionedRef.current
+                  ? stageVariants.enter
+                  : prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 8 }
+              }
+              animate={
+                hasTransitionedRef.current
+                  ? stageVariants.center
+                  : { opacity: 1, y: 0, transition: initialStage1Transition }
+              }
+              exit={stageVariants.exit}
+              style={{ transformOrigin: 'center' }}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-12"
             >
               <div className="h-[340px] w-[470px] overflow-hidden rounded-xl border border-[#C59B3B]/55 bg-white shadow-xl">
                 <SlideAssetImage
@@ -88,11 +145,12 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
           {stage === 2 && (
             <motion.div
               key="stage-property"
-              initial={{ opacity: 0, x: -90, scale: 0.94 }}
-              animate={{ opacity: 1, x: 0, scale: 1.02 }}
-              exit={{ opacity: 0, x: 90, scale: 0.94 }}
-              transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center gap-6"
+              variants={stageVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              style={{ transformOrigin: 'center' }}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-12"
             >
               <div className="h-[340px] w-[490px] overflow-hidden rounded-xl border border-[#0E4D36]/25 bg-white shadow-xl">
                 <SlideAssetImage
@@ -111,11 +169,12 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
           {stage === 3 && (
             <motion.div
               key="stage-ibb-map"
-              initial={{ opacity: 0, x: -90, scale: 0.92 }}
-              animate={{ opacity: 1, x: 0, scale: 1.02 }}
-              exit={{ opacity: 0, scale: 1.08 }}
-              transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col items-center gap-6"
+              variants={stageVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              style={{ transformOrigin: 'center' }}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-12"
             >
               <div className="h-[340px] w-[540px] overflow-hidden rounded-xl border border-[#C59B3B]/45 bg-[#FAF7F0] p-3 shadow-xl">
                 <SlideAssetImage
@@ -134,14 +193,15 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
           {stage === 4 && (
             <motion.div
               key="stage-question"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-4xl text-center"
+              variants={stageVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              style={{ transformOrigin: 'center' }}
+              className="absolute inset-0 flex flex-col items-center justify-center px-12 text-center"
             >
               <div className="mx-auto mb-7 h-px w-36 bg-gradient-to-r from-transparent via-[#C59B3B] to-transparent" />
-              <h2 className="font-[var(--font-display)] text-[40px] leading-[1.6] font-bold text-[#0E4D36]">
+              <h2 className="max-w-4xl font-[var(--font-display)] text-[40px] leading-[1.6] font-bold text-[#0E4D36]">
                 «كيف نضمن أن تبقى الممتلكات الوقفية موثقة ومحفوظة وقابلة للإدارة والمتابعة؟»
               </h2>
               <div className="mx-auto mt-7 h-px w-36 bg-gradient-to-r from-transparent via-[#C59B3B] to-transparent" />
@@ -151,15 +211,17 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
           {stage === 5 && (
             <motion.div
               key="stage-title"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
-              className="flex max-w-4xl flex-col items-center text-center"
+              variants={stageVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              style={{ transformOrigin: 'center' }}
+              className="absolute inset-0 flex flex-col items-center justify-center px-12 text-center"
             >
               <span className="mb-4 text-base font-semibold tracking-wide text-[#C59B3B]">
                 مقترح مشروع التخرج
               </span>
-              <h1 className="font-[var(--font-display)] text-[48px] leading-[1.45] font-extrabold text-[#0E4D36]">
+              <h1 className="max-w-4xl font-[var(--font-display)] text-[48px] leading-[1.45] font-extrabold text-[#0E4D36]">
                 {metadata.projectTitle}
               </h1>
               <button
@@ -182,7 +244,7 @@ export const CinematicOpening: React.FC<CinematicOpeningProps> = ({
             <button
               key={step}
               type="button"
-              onClick={() => setStage(step as OpeningStage)}
+              onClick={() => jumpToStage(step as OpeningStage)}
               className={`h-2.5 rounded-full transition-all ${
                 stage === step
                   ? 'w-10 bg-[#0E4D36]'

@@ -30,18 +30,28 @@ interface SlideRendererProps {
   assets: Partial<Record<AssetSlotKey, StoredAsset>>;
   visibleStep?: number;
   isPrintMode?: boolean;
+  hideStaticChrome?: boolean;
   onReplayOpening?: () => void;
 }
 
-export const SlideRenderer: React.FC<SlideRendererProps> = ({
+export const SlideRenderer: React.FC<SlideRendererProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode = false,
+  hideStaticChrome = false,
   onReplayOpening,
 }) => {
-  const props = { slide, metadata, assets, visibleStep, isPrintMode, onReplayOpening };
+  const props = {
+    slide,
+    metadata,
+    assets,
+    visibleStep,
+    isPrintMode,
+    hideStaticChrome,
+    onReplayOpening,
+  };
 
   switch (slide.id) {
     case 1:
@@ -77,4 +87,5 @@ export const SlideRenderer: React.FC<SlideRendererProps> = ({
     default:
       return <Slide01Cover {...props} />;
   }
-};
+});
+SlideRenderer.displayName = 'SlideRenderer';

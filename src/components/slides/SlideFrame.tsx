@@ -5,12 +5,14 @@ import { IslamicGeometricLattice } from '../visuals/IslamicMotifs';
 interface SlideFrameProps {
   slide: SlideDefinition;
   speakerName: string;
+  hideStaticChrome?: boolean;
   children: React.ReactNode;
 }
 
-export const SlideFrame: React.FC<SlideFrameProps> = ({
+export const SlideFrame: React.FC<SlideFrameProps> = React.memo(({
   slide,
   speakerName,
+  hideStaticChrome = false,
   children,
 }) => {
   const isDark = slide.theme === 'dark';
@@ -34,26 +36,32 @@ export const SlideFrame: React.FC<SlideFrameProps> = ({
         opacity={isDark ? 0.065 : 0.035}
       />
 
-      {/* Subtle gold top hairline */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 left-0 h-[3px]"
-        style={{
-          background:
-            'linear-gradient(90deg, rgba(197,155,59,0.15), #C59B3B 50%, rgba(197,155,59,0.15))',
-        }}
-      />
+      {/* Subtle gold top hairline (rendered by fixed stage overlay in interactive mode) */}
+      {!hideStaticChrome && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 left-0 h-[3px]"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(197,155,59,0.15), #C59B3B 50%, rgba(197,155,59,0.15))',
+          }}
+        />
+      )}
 
       {/* Slide Header */}
       <header
         className={`relative z-10 flex items-end justify-between gap-8 border-b pb-4 ${dividerColor}`}
       >
         <div className="min-w-0 flex-1">
-          <div className={`mb-1.5 flex items-center gap-3 text-sm font-medium ${mutedText}`}>
-            <span className={accentText}>{slide.sectionTitle}</span>
-            <span aria-hidden="true">·</span>
-            <span>{speakerName}</span>
-          </div>
+          {hideStaticChrome ? (
+            <div className="mb-1.5 h-5" aria-hidden="true" />
+          ) : (
+            <div className={`mb-1.5 flex items-center gap-3 text-sm font-medium ${mutedText}`}>
+              <span className={accentText}>{slide.sectionTitle}</span>
+              <span aria-hidden="true">·</span>
+              <span>{speakerName}</span>
+            </div>
+          )}
           <h2 className="font-[var(--font-display)] text-[34px] leading-snug font-bold">
             {slide.title}
           </h2>
@@ -62,14 +70,18 @@ export const SlideFrame: React.FC<SlideFrameProps> = ({
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end">
-          <span
-            className={`font-[var(--font-mono)] text-[30px] leading-none font-semibold tabular-nums ${accentText}`}
-          >
-            {slide.numberLabel}
-          </span>
-          <span className={`mt-1 text-xs tabular-nums ${mutedText}`}>من 15</span>
-        </div>
+        {hideStaticChrome ? (
+          <div className="w-28 shrink-0" aria-hidden="true" />
+        ) : (
+          <div className="flex shrink-0 flex-col items-end">
+            <span
+              className={`font-[var(--font-mono)] text-[30px] leading-none font-semibold tabular-nums ${accentText}`}
+            >
+              {slide.numberLabel}
+            </span>
+            <span className={`mt-1 text-xs tabular-nums ${mutedText}`}>من 15</span>
+          </div>
+        )}
       </header>
 
       {/* Main Content */}
@@ -86,4 +98,5 @@ export const SlideFrame: React.FC<SlideFrameProps> = ({
       )}
     </div>
   );
-};
+});
+SlideFrame.displayName = 'SlideFrame';

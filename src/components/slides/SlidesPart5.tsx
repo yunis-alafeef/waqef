@@ -13,11 +13,12 @@ import { IslamicGeometricLattice } from '../visuals/IslamicMotifs';
 import { KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
 
 /* SLIDE 13 — إدارة العمليات والتقنيات */
-export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
+export const Slide13OperationsTech: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[4]?.name || 'الطالب الخامس';
   const step = isPrintMode ? 99 : visibleStep;
@@ -31,7 +32,7 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-5">
         <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-5">
           <div className="mb-3 text-xs font-semibold text-[#C59B3B]">
@@ -43,8 +44,7 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
                 <KeynoteReveal
                   show={step >= 1}
                   isPrintMode={isPrintMode}
-                  direction="right"
-                  delay={idx * 0.08}
+                  delay={0.04 + idx * 0.06}
                   className="flex flex-1"
                 >
                   <div className="flex w-full items-center gap-2.5 rounded-lg border border-[#0E4D36]/15 bg-[#FAF7F0] px-4 py-3">
@@ -61,7 +61,7 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
                     show={step >= 2}
                     isPrintMode={isPrintMode}
                     size="sm"
-                    delay={idx * 0.12}
+                    delay={0.04 + idx * 0.06}
                   />
                 )}
               </React.Fragment>
@@ -75,8 +75,7 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
               key={layer.id}
               show={step >= (idx < 3 ? 3 : 4)}
               isPrintMode={isPrintMode}
-              direction="up"
-              delay={(idx % 3) * 0.08}
+              delay={0.04 + (idx % 3) * 0.06}
               className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5"
             >
               <div>
@@ -110,14 +109,16 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide13OperationsTech.displayName = 'Slide13OperationsTech';
 
 /* SLIDE 14 — ما الذي أنجزناه وما الذي تبقى؟ + الاختبار المقترح */
-export const Slide14ProgressTesting: React.FC<SlideComponentProps> = ({
+export const Slide14ProgressTesting: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[4]?.name || 'الطالب الخامس';
   const step = isPrintMode ? 99 : visibleStep;
@@ -151,7 +152,7 @@ export const Slide14ProgressTesting: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-4">
         <div className="grid flex-1 grid-cols-2 gap-6">
           <KeynoteReveal
@@ -239,14 +240,16 @@ export const Slide14ProgressTesting: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide14ProgressTesting.displayName = 'Slide14ProgressTesting';
 
 /* SLIDE 15 — الخطة الزمنية والخاتمة */
-export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
+export const Slide15TimelineClosing: React.FC<SlideComponentProps> = React.memo(({
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[4]?.name || 'الطالب الخامس';
   const step = isPrintMode ? 99 : visibleStep;
@@ -257,27 +260,35 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
   ].filter((item) => Boolean(item.asset?.dataUrl));
 
   return (
-    <div className="relative flex h-[810px] w-[1440px] flex-col justify-between overflow-hidden bg-[#0E4D36] px-14 py-9 text-[#FAF7F0]">
+    <div className="relative flex h-[810px] w-[1440px] flex-col justify-between overflow-hidden bg-[#0E4D36] px-14 py-10 text-[#FAF7F0]">
       <IslamicGeometricLattice variant="dark" opacity={0.075} />
       <div className="pointer-events-none absolute inset-5 rounded-xl border border-[#DFC070]/30" />
 
       <header className="relative z-10 flex items-end justify-between border-b border-[#DFC070]/25 pb-4">
         <div>
-          <div className="mb-1 flex items-center gap-2.5 text-sm font-medium text-[#DFC070]">
-            <span>القسم الخامس: التقنيات والإنجاز والخطة</span>
-            <span aria-hidden="true">·</span>
-            <span>{speaker}</span>
-          </div>
-          <h2 className="font-[var(--font-display)] text-[34px] font-bold">
+          {hideStaticChrome ? (
+            <div className="mb-1.5 h-5" aria-hidden="true" />
+          ) : (
+            <div className="mb-1.5 flex items-center gap-2.5 text-sm font-medium text-[#DFC070]">
+              <span>القسم الخامس: التقنيات والإنجاز والخطة</span>
+              <span aria-hidden="true">·</span>
+              <span>{speaker}</span>
+            </div>
+          )}
+          <h2 className="font-[var(--font-display)] text-[34px] leading-snug font-bold">
             الخطة الزمنية والخاتمة
           </h2>
         </div>
-        <div className="text-left">
-          <span className="font-[var(--font-mono)] text-[30px] font-semibold text-[#DFC070] tabular-nums">
-            15
-          </span>
-          <span className="mr-1.5 text-sm text-[#DFC070]/80">من 15</span>
-        </div>
+        {hideStaticChrome ? (
+          <div className="w-28 shrink-0" aria-hidden="true" />
+        ) : (
+          <div className="text-left">
+            <span className="font-[var(--font-mono)] text-[30px] font-semibold text-[#DFC070] tabular-nums">
+              15
+            </span>
+            <span className="mr-1.5 text-sm text-[#DFC070]/80">من 15</span>
+          </div>
+        )}
       </header>
 
       <div className="relative z-10 my-4">
@@ -296,8 +307,7 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
                 <KeynoteReveal
                   show={cardVisible}
                   isPrintMode={isPrintMode}
-                  direction="right"
-                  delay={(idx % 3) * 0.08}
+                  delay={0.04 + (idx % 3) * 0.06}
                   className="flex flex-1"
                 >
                   <div
@@ -332,7 +342,7 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
                     isPrintMode={isPrintMode}
                     color="#DFC070"
                     size="sm"
-                    delay={0.08}
+                    delay={0.04}
                   />
                 )}
               </React.Fragment>
@@ -378,4 +388,5 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = ({
       </KeynoteReveal>
     </div>
   );
-};
+});
+Slide15TimelineClosing.displayName = 'Slide15TimelineClosing';

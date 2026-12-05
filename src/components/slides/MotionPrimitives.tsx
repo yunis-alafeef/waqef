@@ -1,7 +1,32 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
-export const KEYNOTE_EASE = [0.22, 1, 0.36, 1] as const;
+export const EASE_OUT_LUX = [0.16, 1, 0.3, 1] as const;
+export const EASE_IN_QUICK = [0.4, 0, 1, 1] as const;
+export const EASE_CURTAIN = [0.65, 0, 0.35, 1] as const;
+export const KEYNOTE_EASE = EASE_OUT_LUX;
+
+export const revealContainer = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.06,
+      delayChildren: 0.04,
+    },
+  },
+};
+
+export const revealItem = {
+  hidden: { opacity: 0, y: 10 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.38,
+      ease: EASE_OUT_LUX,
+    },
+  },
+};
 
 interface KeynoteRevealProps {
   show: boolean;
@@ -17,11 +42,12 @@ export const KeynoteReveal: React.FC<KeynoteRevealProps> = ({
   show,
   isPrintMode = false,
   delay = 0,
-  direction = 'up',
   className = '',
   style,
   children,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+
   if (isPrintMode) {
     return (
       <div className={className} style={style}>
@@ -30,29 +56,22 @@ export const KeynoteReveal: React.FC<KeynoteRevealProps> = ({
     );
   }
 
-  const hiddenState =
-    direction === 'right'
-      ? { opacity: 0, x: 24, y: 0, scale: 0.985 }
-      : direction === 'left'
-        ? { opacity: 0, x: -24, y: 0, scale: 0.985 }
-        : direction === 'scale'
-          ? { opacity: 0, x: 0, y: 6, scale: 0.94 }
-          : { opacity: 0, x: 0, y: 18, scale: 0.985 };
+  const hiddenState = prefersReducedMotion
+    ? { opacity: 0, y: 0 }
+    : { opacity: 0, y: 10 };
+
+  const visibleState = { opacity: 1, y: 0 };
 
   return (
     <motion.div
       initial={hiddenState}
-      animate={
-        show
-          ? { opacity: 1, x: 0, y: 0, scale: 1 }
-          : hiddenState
-      }
+      animate={show ? visibleState : hiddenState}
       transition={{
-        duration: 0.58,
-        delay: show ? delay : 0,
-        ease: KEYNOTE_EASE,
+        duration: prefersReducedMotion ? 0.2 : 0.38,
+        delay: show && !prefersReducedMotion ? delay : 0,
+        ease: EASE_OUT_LUX,
       }}
-      style={{ willChange: 'transform, opacity', ...style }}
+      style={style}
       className={className}
     >
       {children}
@@ -70,15 +89,16 @@ interface KeynoteArrowProps {
 
 /**
  * Silky SVG directional arrow (RTL: points leftwards from right card to left card)
- * Draws shaft smoothly, then snaps arrowhead into place with a travelling golden bead.
+ * Draws shaft smoothly with pathLength 0 -> 1 over 600ms, then snaps arrowhead into place.
  */
 export const KeynoteArrowRTL: React.FC<KeynoteArrowProps> = ({
   show,
   isPrintMode = false,
   color = '#C59B3B',
   size = 'md',
-  delay = 0.08,
+  delay = 0.04,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const width = size === 'sm' ? 24 : 34;
   const height = size === 'sm' ? 20 : 24;
 
@@ -103,6 +123,36 @@ export const KeynoteArrowRTL: React.FC<KeynoteArrowProps> = ({
           />
         </svg>
       </div>
+    );
+  }
+
+  if (prefersReducedMotion) {
+    return (
+      <motion.div
+        className="flex shrink-0 items-center justify-center"
+        style={{ width }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: show ? 1 : 0 }}
+        transition={{ duration: 0.2 }}
+      >
+        <svg viewBox="0 0 36 24" width={width} height={height} aria-hidden="true">
+          <path
+            d="M33 12 L6 12"
+            fill="none"
+            stroke={color}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M13 6 L5 12 L13 18"
+            fill="none"
+            stroke={color}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </motion.div>
     );
   }
 
@@ -135,9 +185,9 @@ export const KeynoteArrowRTL: React.FC<KeynoteArrowProps> = ({
               : { pathLength: 0, opacity: 0 }
           }
           transition={{
-            duration: 0.42,
+            duration: 0.6,
             delay: show ? delay : 0,
-            ease: KEYNOTE_EASE,
+            ease: EASE_OUT_LUX,
           }}
         />
 
@@ -149,34 +199,18 @@ export const KeynoteArrowRTL: React.FC<KeynoteArrowProps> = ({
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={{ pathLength: 0, opacity: 0, scale: 0.8 }}
+          initial={{ pathLength: 0, opacity: 0 }}
           animate={
             show
-              ? { pathLength: 1, opacity: 1, scale: 1 }
-              : { pathLength: 0, opacity: 0, scale: 0.8 }
+              ? { pathLength: 1, opacity: 1 }
+              : { pathLength: 0, opacity: 0 }
           }
           transition={{
-            duration: 0.28,
-            delay: show ? delay + 0.24 : 0,
-            ease: KEYNOTE_EASE,
+            duration: 0.32,
+            delay: show ? delay + 0.28 : 0,
+            ease: EASE_OUT_LUX,
           }}
         />
-
-        {/* Subtle travelling pulse bead */}
-        {show && (
-          <motion.circle
-            cy="12"
-            r="2.4"
-            fill={color}
-            initial={{ cx: 33, opacity: 0 }}
-            animate={{ cx: [33, 6], opacity: [0, 1, 0] }}
-            transition={{
-              duration: 0.55,
-              delay: delay + 0.05,
-              ease: KEYNOTE_EASE,
-            }}
-          />
-        )}
       </svg>
     </div>
   );

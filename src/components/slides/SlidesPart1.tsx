@@ -22,7 +22,7 @@ import {
   YemeniPropertyArchSVG,
 } from '../visuals/IslamicMotifs';
 import { SlideFrame } from './SlideFrame';
-import { KEYNOTE_EASE, KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
+import { EASE_OUT_LUX, KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
 
 export interface SlideComponentProps {
   slide: SlideDefinition;
@@ -30,11 +30,12 @@ export interface SlideComponentProps {
   assets: Partial<Record<AssetSlotKey, StoredAsset>>;
   visibleStep?: number;
   isPrintMode?: boolean;
+  hideStaticChrome?: boolean;
   onReplayOpening?: () => void;
 }
 
 /* SLIDE 01 — الغلاف الرسمي */
-export const Slide01Cover: React.FC<SlideComponentProps> = ({
+export const Slide01Cover: React.FC<SlideComponentProps> = React.memo(({
   metadata,
   assets,
   visibleStep = 99,
@@ -67,7 +68,6 @@ export const Slide01Cover: React.FC<SlideComponentProps> = ({
       <KeynoteReveal
         show={step >= 1}
         isPrintMode={isPrintMode}
-        direction="up"
         className="relative z-10 flex items-center justify-between gap-6 border-b border-[#DFC070]/25 pb-4"
       >
         <div className="flex items-center gap-3 text-base text-[#DFC070]">
@@ -109,7 +109,8 @@ export const Slide01Cover: React.FC<SlideComponentProps> = ({
       {/* Center Hero Composition */}
       <div className="relative z-10 grid flex-1 grid-cols-12 items-center gap-10 py-4">
         <div className="col-span-7 flex flex-col justify-center">
-          <KeynoteReveal show={step >= 2} isPrintMode={isPrintMode} direction="right">
+          {/* Title, Gold Line, and Subtitle appear immediately in Step 1 */}
+          <KeynoteReveal show={step >= 1} isPrintMode={isPrintMode} delay={0.04}>
             <div className="mb-3 flex items-center gap-3 text-base font-semibold text-[#DFC070]">
               <span>{metadata.defenseType}</span>
               <span aria-hidden="true">·</span>
@@ -128,11 +129,10 @@ export const Slide01Cover: React.FC<SlideComponentProps> = ({
             </p>
           </KeynoteReveal>
 
-          {/* Team & Supervisor Grid (Step 3) */}
+          {/* Team & Supervisor Grid (Step 2) */}
           <KeynoteReveal
-            show={step >= 3}
+            show={step >= 2}
             isPrintMode={isPrintMode}
-            direction="up"
             className="mt-8 grid grid-cols-12 gap-5 rounded-xl border border-[#DFC070]/25 bg-[#083323]/55 p-5"
           >
             <div className="col-span-8">
@@ -158,32 +158,37 @@ export const Slide01Cover: React.FC<SlideComponentProps> = ({
           </KeynoteReveal>
         </div>
 
-        {/* Visual Composition: 3D Yemen Map (Ibb Highlight) + Partial Historical Document (Step 4) */}
-        <KeynoteReveal
-          show={step >= 4}
-          isPrintMode={isPrintMode}
-          direction="scale"
-          className="relative col-span-5 flex h-[380px] items-center justify-center"
-        >
-          <div className="relative h-full w-full overflow-hidden rounded-2xl border border-[#DFC070]/35 bg-[#083323]/70 p-3 shadow-2xl">
-            <SlideAssetImage
-              asset={assets.ibbPhoto ?? assets.mapPhoto}
-              alt="خريطة اليمن وإبراز محافظة إب"
-              fallback={<YemenIbbMap3D variant="dark" />}
-              className="h-full w-full rounded-xl"
-              imgClassName="h-full w-full rounded-xl object-cover"
-            />
-          </div>
+        {/* Visual Composition: 3D Yemen Map (Step 3) + Partial Historical Document (Step 4) */}
+        <div className="relative col-span-5 flex h-[380px] items-center justify-center">
+          <KeynoteReveal
+            show={step >= 3}
+            isPrintMode={isPrintMode}
+            className="h-full w-full"
+          >
+            <div className="relative h-full w-full overflow-hidden rounded-2xl border border-[#DFC070]/35 bg-[#083323]/70 p-3 shadow-2xl">
+              <SlideAssetImage
+                asset={assets.ibbPhoto ?? assets.mapPhoto}
+                alt="خريطة اليمن وإبراز محافظة إب"
+                fallback={<YemenIbbMap3D variant="dark" />}
+                className="h-full w-full rounded-xl"
+                imgClassName="h-full w-full rounded-xl object-cover"
+              />
+            </div>
+          </KeynoteReveal>
 
-          <div className="absolute -right-5 -bottom-5 h-40 w-52 overflow-hidden rounded-xl border border-[#DFC070]/60 bg-[#FAF7F0] p-1.5 shadow-2xl">
+          <KeynoteReveal
+            show={step >= 4}
+            isPrintMode={isPrintMode}
+            className="absolute -right-5 -bottom-5 h-40 w-52 overflow-hidden rounded-xl border border-[#DFC070]/60 bg-[#FAF7F0] p-1.5 shadow-2xl"
+          >
             <SlideAssetImage
               asset={assets.waqfDocument}
               alt="وثيقة وقفية تاريخية"
               fallback={<HistoricalWaqfDocumentSVG />}
               className="h-full w-full rounded-lg"
             />
-          </div>
-        </KeynoteReveal>
+          </KeynoteReveal>
+        </div>
       </div>
 
       {/* Bottom Academic Footer */}
@@ -193,15 +198,17 @@ export const Slide01Cover: React.FC<SlideComponentProps> = ({
       </div>
     </div>
   );
-};
+});
+Slide01Cover.displayName = 'Slide01Cover';
 
 /* SLIDE 02 — افتتاحية قوية: لماذا هذا المشروع؟ */
-export const Slide02Story: React.FC<SlideComponentProps> = ({
+export const Slide02Story: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[0]?.name || 'الطالب الأول';
   const step = isPrintMode ? 99 : visibleStep;
@@ -235,12 +242,11 @@ export const Slide02Story: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-6">
         <KeynoteReveal
           show={step >= 1}
           isPrintMode={isPrintMode}
-          direction="up"
           className="grid grid-cols-12 items-center gap-8"
         >
           <div className="col-span-7 space-y-3">
@@ -284,8 +290,7 @@ export const Slide02Story: React.FC<SlideComponentProps> = ({
                 <KeynoteReveal
                   show={isCardVisible}
                   isPrintMode={isPrintMode}
-                  direction="right"
-                  delay={index === 0 ? 0.08 : 0.14}
+                  delay={index === 0 ? 0.04 : 0.06}
                   className="flex flex-1"
                 >
                   <div className="flex w-full flex-col justify-between rounded-xl border border-[#0E4D36]/25 bg-white p-5 shadow-sm">
@@ -311,7 +316,7 @@ export const Slide02Story: React.FC<SlideComponentProps> = ({
                     show={isArrowVisible}
                     isPrintMode={isPrintMode}
                     size="md"
-                    delay={0.05}
+                    delay={0.04}
                   />
                 )}
               </React.Fragment>
@@ -323,7 +328,6 @@ export const Slide02Story: React.FC<SlideComponentProps> = ({
         <KeynoteReveal
           show={step >= 6}
           isPrintMode={isPrintMode}
-          direction="scale"
           className="flex items-center justify-between gap-6 rounded-xl border border-[#C59B3B]/45 bg-[#0E4D36] px-8 py-5 text-[#FAF7F0]"
         >
           <span className="shrink-0 text-sm font-semibold text-[#DFC070]">السؤال المحوري</span>
@@ -334,14 +338,16 @@ export const Slide02Story: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide02Story.displayName = 'Slide02Story';
 
 /* SLIDE 03 — المشكلة البحثية */
-export const Slide03Problem: React.FC<SlideComponentProps> = ({
+export const Slide03Problem: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[0]?.name || 'الطالب الأول';
   const step = isPrintMode ? 99 : visibleStep;
@@ -374,13 +380,12 @@ export const Slide03Problem: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="grid h-full grid-cols-12 gap-7">
         <div className="col-span-8 flex flex-col justify-between gap-4">
           <KeynoteReveal
             show={step >= 1}
             isPrintMode={isPrintMode}
-            direction="up"
             className="rounded-xl border border-[#C59B3B]/40 bg-[#FAF7F0] px-6 py-4"
           >
             <div className="mb-1 text-xs font-semibold text-[#C59B3B]">المشكلة البحثية الرئيسية</div>
@@ -398,10 +403,10 @@ export const Slide03Problem: React.FC<SlideComponentProps> = ({
                   key={ch.num}
                   show={step >= idx + 2}
                   isPrintMode={isPrintMode}
-                  direction="up"
-                  className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5"
+                  delay={0.04}
+                  className="flex flex-col justify-start gap-4 rounded-xl border border-[#0E4D36]/15 bg-white p-5"
                 >
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="flex items-center justify-between">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E4D36]/8 text-[#0E4D36]">
                       <Icon className="h-5 w-5" />
                     </div>
@@ -425,7 +430,6 @@ export const Slide03Problem: React.FC<SlideComponentProps> = ({
         <KeynoteReveal
           show={step >= 5}
           isPrintMode={isPrintMode}
-          direction="scale"
           className="col-span-4 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-6"
         >
           <div className="text-center">
@@ -440,29 +444,13 @@ export const Slide03Problem: React.FC<SlideComponentProps> = ({
             className="my-2 w-full flex-1"
             aria-label="رسم الانتقال من التشتت إلى الترابط"
           >
-            <g>
-              <rect x="16" y="18" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="52" y="40" textAnchor="middle" fontSize="11" fill="#525B55">بصائر ورقية</text>
-
-              <rect x="104" y="8" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="140" y="30" textAnchor="middle" fontSize="11" fill="#525B55">سجلات عقود</text>
-
-              <rect x="192" y="20" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="228" y="42" textAnchor="middle" fontSize="11" fill="#525B55">مواقع متفرقة</text>
-
-              <rect x="56" y="72" width="74" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="93" y="94" textAnchor="middle" fontSize="11" fill="#525B55">دفاتر مالية</text>
-
-              <rect x="150" y="72" width="74" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="187" y="94" textAnchor="middle" fontSize="11" fill="#525B55">شروط الواقف</text>
-            </g>
-
+            {/* Connector paths rendered behind the boxes so they never overlap labels */}
             {[
-              'M52 54 Q90 128 140 166',
-              'M140 44 L140 166',
-              'M228 56 Q190 128 140 166',
-              'M93 108 Q115 138 140 166',
-              'M187 108 Q165 138 140 166',
+              'M48 54 C40 118, 72 148, 114 174',
+              'M140 44 L140 162',
+              'M232 56 C240 118, 208 148, 166 174',
+              'M90 112 Q108 142 128 166',
+              'M190 112 Q172 142 152 166',
             ].map((d, i) => (
               <motion.path
                 key={d}
@@ -473,9 +461,26 @@ export const Slide03Problem: React.FC<SlideComponentProps> = ({
                 fill="none"
                 initial={isPrintMode ? false : { pathLength: 0, opacity: 0 }}
                 animate={step >= 5 ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-                transition={{ duration: 0.6, delay: isPrintMode ? 0 : i * 0.09, ease: KEYNOTE_EASE }}
+                transition={{ duration: 0.6, delay: isPrintMode ? 0 : i * 0.06, ease: EASE_OUT_LUX }}
               />
             ))}
+
+            <g>
+              <rect x="12" y="18" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
+              <text x="48" y="40" textAnchor="middle" fontSize="11" fill="#525B55">بصائر ورقية</text>
+
+              <rect x="104" y="8" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
+              <text x="140" y="30" textAnchor="middle" fontSize="11" fill="#525B55">سجلات عقود</text>
+
+              <rect x="196" y="20" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
+              <text x="232" y="42" textAnchor="middle" fontSize="11" fill="#525B55">مواقع متفرقة</text>
+
+              <rect x="52" y="76" width="76" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
+              <text x="90" y="98" textAnchor="middle" fontSize="11" fill="#525B55">دفاتر مالية</text>
+
+              <rect x="152" y="76" width="76" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
+              <text x="190" y="98" textAnchor="middle" fontSize="11" fill="#525B55">شروط الواقف</text>
+            </g>
 
             <circle cx="140" cy="214" r="52" fill="#0E4D36" stroke="#DFC070" strokeWidth="2.2" />
             <text x="140" y="208" textAnchor="middle" fontSize="13" fontWeight="700" fill="#FAF7F0">
@@ -494,4 +499,5 @@ export const Slide03Problem: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide03Problem.displayName = 'Slide03Problem';

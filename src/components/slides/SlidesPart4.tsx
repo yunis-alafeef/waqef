@@ -21,11 +21,12 @@ import {
 import { KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
 
 /* SLIDE 10 — مستخدمو النظام والمتطلبات */
-export const Slide10Requirements: React.FC<SlideComponentProps> = ({
+export const Slide10Requirements: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[3]?.name || 'الطالب الرابع';
   const step = isPrintMode ? 99 : visibleStep;
@@ -50,7 +51,7 @@ export const Slide10Requirements: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="grid h-full grid-cols-12 gap-6">
         <KeynoteReveal
           show={step >= 1}
@@ -150,15 +151,17 @@ export const Slide10Requirements: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide10Requirements.displayName = 'Slide10Requirements';
 
 /* SLIDE 11 — إدارة الوثائق والأرشفة الذكية */
-export const Slide11OCR: React.FC<SlideComponentProps> = ({
+export const Slide11OCR: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[3]?.name || 'الطالب الرابع';
   const step = isPrintMode ? 99 : visibleStep;
@@ -173,7 +176,7 @@ export const Slide11OCR: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-6">
         <KeynoteReveal
           show={step >= 1}
@@ -230,8 +233,7 @@ export const Slide11OCR: React.FC<SlideComponentProps> = ({
                   <KeynoteReveal
                     show={isCardVisible}
                     isPrintMode={isPrintMode}
-                    direction="right"
-                    delay={idx === 0 ? 0.06 : 0.14}
+                    delay={indexDelay(idx)}
                     className="flex flex-1"
                   >
                     <div
@@ -286,15 +288,21 @@ export const Slide11OCR: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide11OCR.displayName = 'Slide11OCR';
+
+function indexDelay(idx: number): number {
+  return idx === 0 ? 0.04 : 0.06;
+}
 
 /* SLIDE 12 — التكامل الجغرافي GIS */
-export const Slide12GIS: React.FC<SlideComponentProps> = ({
+export const Slide12GIS: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
   visibleStep = 99,
   isPrintMode,
+  hideStaticChrome,
 }) => {
   const speaker = metadata.students[3]?.name || 'الطالب الرابع';
   const step = isPrintMode ? 99 : visibleStep;
@@ -308,7 +316,7 @@ export const Slide12GIS: React.FC<SlideComponentProps> = ({
   ];
 
   return (
-    <SlideFrame slide={slide} speakerName={speaker}>
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="grid h-full grid-cols-12 gap-6">
         <div className="col-span-7 flex flex-col justify-between gap-4">
           <div className="grid flex-1 grid-cols-2 gap-4">
@@ -410,4 +418,5 @@ export const Slide12GIS: React.FC<SlideComponentProps> = ({
       </div>
     </SlideFrame>
   );
-};
+});
+Slide12GIS.displayName = 'Slide12GIS';
