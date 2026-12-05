@@ -120,10 +120,57 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
+interface OfflineSeedData {
+  metadata?: ProjectMetadata;
+  assets?: StoredAsset[];
+}
+
+let cachedOfflineSeedPromise: Promise<OfflineSeedData | null> | null = null;
+
+async function getOfflineSeed(): Promise<OfflineSeedData | null> {
+  if (cachedOfflineSeedPromise) return cachedOfflineSeedPromise;
+
+  cachedOfflineSeedPromise = (async () => {
+    if (typeof document !== 'undefined') {
+      const el = document.getElementById('waqf-offline-seed');
+      if (el?.textContent?.trim()) {
+        try {
+          return JSON.parse(el.textContent) as OfflineSeedData;
+        } catch {
+          // Ignore malformed inline seed
+        }
+      }
+    }
+
+    if (typeof window !== 'undefined' && window.location.protocol !== 'file:') {
+      try {
+        const res = await fetch('./offline-seed.json', { cache: 'no-store' });
+        if (res.ok) {
+          return (await res.json()) as OfflineSeedData;
+        }
+      } catch {
+        // Optional file, ignore if absent
+      }
+    }
+
+    return null;
+  })();
+
+  return cachedOfflineSeedPromise;
+}
+
 export async function loadAllAssets(): Promise<Partial<Record<AssetSlotKey, StoredAsset>>> {
+  const seed = await getOfflineSeed();
+  const seedMap: Partial<Record<AssetSlotKey, StoredAsset>> = {};
+  if (seed?.assets) {
+    for (const item of seed.assets) {
+      if (item?.key) seedMap[item.key] = item;
+    }
+  }
+
   try {
     const db = await openDatabase();
-    return await new Promise((resolve, reject) => {
+    const dbMap = await new Promise<Partial<Record<AssetSlotKey, StoredAsset>>>((resolve, reject) => {
       const tx = db.transaction(ASSETS_STORE, 'readonly');
       const store = tx.objectStore(ASSETS_STORE);
       const req = store.getAll();
@@ -136,8 +183,9 @@ export async function loadAllAssets(): Promise<Partial<Record<AssetSlotKey, Stor
       };
       req.onerror = () => reject(req.error);
     });
+    return { ...seedMap, ...dbMap };
   } catch {
-    return {};
+    return seedMap;
   }
 }
 
@@ -164,6 +212,18 @@ export async function deleteAsset(key: AssetSlotKey): Promise<void> {
 }
 
 export async function loadProjectMetadata(fallback: ProjectMetadata): Promise<ProjectMetadata> {
+  const seed = await getOfflineSeed();
+  const baseFallback = seed?.metadata
+    ? {
+        ...fallback,
+        ...seed.metadata,
+        students: seed.metadata.students?.length === 5 ? seed.metadata.students : fallback.students,
+        previousStudies: seed.metadata.previousStudies ?? fallback.previousStudies,
+        techLayers: seed.metadata.techLayers?.length ? seed.metadata.techLayers : fallback.techLayers,
+        timelinePhases: seed.metadata.timelinePhases?.length ? seed.metadata.timelinePhases : fallback.timelinePhases,
+      }
+    : fallback;
+
   try {
     const db = await openDatabase();
     const stored = await new Promise<ProjectMetadata | undefined>((resolve, reject) => {
@@ -174,18 +234,18 @@ export async function loadProjectMetadata(fallback: ProjectMetadata): Promise<Pr
       req.onerror = () => reject(req.error);
     });
 
-    if (!stored) return fallback;
+    if (!stored) return baseFallback;
 
     return {
-      ...fallback,
+      ...baseFallback,
       ...stored,
-      students: stored.students?.length === 5 ? stored.students : fallback.students,
-      previousStudies: stored.previousStudies ?? fallback.previousStudies,
-      techLayers: stored.techLayers?.length ? stored.techLayers : fallback.techLayers,
-      timelinePhases: stored.timelinePhases?.length ? stored.timelinePhases : fallback.timelinePhases,
+      students: stored.students?.length === 5 ? stored.students : baseFallback.students,
+      previousStudies: stored.previousStudies ?? baseFallback.previousStudies,
+      techLayers: stored.techLayers?.length ? stored.techLayers : baseFallback.techLayers,
+      timelinePhases: stored.timelinePhases?.length ? stored.timelinePhases : baseFallback.timelinePhases,
     };
   } catch {
-    return fallback;
+    return baseFallback;
   }
 }
 

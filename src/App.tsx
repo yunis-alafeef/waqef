@@ -25,6 +25,21 @@ import { SlideOverviewModal } from './components/SlideOverviewModal';
 import { PrintDeckView } from './components/PrintDeckView';
 import { ScaledSlideStage } from './components/ScaledSlideStage';
 import { IslamicGeometricLattice } from './components/visuals/IslamicMotifs';
+import {
+  OfflineDownloadButton,
+  OfflineExportDialog,
+  OfflineReadinessBadge,
+  PWAInstallButton,
+} from './components/OfflineControls';
+import {
+  useOfflineReadiness,
+  useOnlineStatus,
+  usePWAInstall,
+} from './hooks/useOfflineStatus';
+import {
+  buildAndDownloadOfflineZip,
+  OfflineExportProgress,
+} from './services/offlineZipExport';
 
 const SYNC_CHANNEL_NAME = 'waqf_ibb_presentation_sync_v1';
 
@@ -161,6 +176,17 @@ export default function App() {
   const [curtain, setCurtain] = useState<CurtainData | null>(null);
   const [comingFromOpening, setComingFromOpening] = useState<boolean>(false);
 
+  const isOnline = useOnlineStatus();
+  const { isOfflineReady, isCaching, cachedCount, isStandaloneFile } = useOfflineReadiness();
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+
+  const [allAssetsPreloaded, setAllAssetsPreloaded] = useState<boolean>(false);
+  const [isExportingOffline, setIsExportingOffline] = useState<boolean>(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState<boolean>(false);
+  const [exportProgress, setExportProgress] = useState<OfflineExportProgress | null>(null);
+  const [exportResult, setExportResult] = useState<{ fileName: string; sizeBytes: number } | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+
   const stageRef = useRef<HTMLDivElement>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const prevSpeakerIdRef = useRef<number>(SLIDES[0].speakerId);
@@ -230,47 +256,49 @@ export default function App() {
     };
   }, []);
 
-  // Preload & decode images and warm fonts for adjacent slides
+  // Preload & decode ALL slide images and local fonts upfront for instant 15-slide offline playback
   useEffect(() => {
-    if (typeof document !== 'undefined' && 'fonts' in document) {
-      document.fonts.ready.catch(() => {});
-    }
-    const preloadAssets = (slotKeys: AssetSlotKey[]) => {
-      slotKeys.forEach((key) => {
-        const url = assets[key]?.dataUrl;
-        if (!url || decodedUrlsRef.current.has(url)) return;
+    let cancelled = false;
+
+    const preloadAll = async () => {
+      if (typeof document !== 'undefined' && 'fonts' in document) {
+        try {
+          await document.fonts.ready;
+        } catch {
+          // Ignore font readiness check failure
+        }
+      }
+
+      const assetUrls = Object.values(assets)
+        .map((a) => a?.dataUrl)
+        .filter((url): url is string => Boolean(url));
+
+      const decodePromises = assetUrls.map((url) => {
+        if (decodedUrlsRef.current.has(url)) return Promise.resolve();
         decodedUrlsRef.current.add(url);
         const img = new Image();
         img.src = url;
         if (typeof img.decode === 'function') {
-          img.decode().catch(() => {});
+          return img.decode().catch(() => {});
         }
+        return new Promise<void>((resolve) => {
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+        });
       });
+
+      await Promise.all(decodePromises);
+      if (!cancelled) {
+        setAllAssetsPreloaded(true);
+      }
     };
 
-    const slideAssetMap: Record<number, AssetSlotKey[]> = {
-      1: ['universityLogo', 'collegeLogo', 'departmentLogo', 'projectLogo', 'awqafLogo', 'ibbPhoto', 'mapPhoto', 'waqfDocument'],
-      2: ['waqfDocument', 'propertyPhoto'],
-      5: ['ibbPhoto'],
-      6: ['previousStudiesPhoto'],
-      7: ['fieldInspectionPhoto'],
-      9: ['projectLogo'],
-      11: ['waqfDocument'],
-      12: ['mapPhoto'],
-      15: ['universityLogo', 'projectLogo', 'awqafLogo'],
+    void preloadAll();
+
+    return () => {
+      cancelled = true;
     };
-
-    const targetSlides = [
-      SLIDES[currentSlideIndex]?.id,
-      SLIDES[currentSlideIndex + 1]?.id,
-      SLIDES[currentSlideIndex - 1]?.id,
-    ].filter((id): id is number => Boolean(id));
-
-    targetSlides.forEach((slideId) => {
-      const keys = slideAssetMap[slideId];
-      if (keys) preloadAssets(keys);
-    });
-  }, [currentSlideIndex, assets]);
+  }, [assets]);
 
   // BroadcastChannel synchronization between main presentation & standalone presenter tab
   useEffect(() => {
@@ -551,6 +579,30 @@ export default function App() {
     });
   }, [totalElapsedSeconds]);
 
+  const handleExportOfflineZip = useCallback(async () => {
+    if (isExportingOffline) return;
+    setIsExportingOffline(true);
+    setExportDialogOpen(true);
+    setExportResult(null);
+    setExportError(null);
+    setExportProgress({ percent: 4, stageLabel: 'بدء تجهيز الحزمة الكاملة...' });
+
+    try {
+      const res = await buildAndDownloadOfflineZip(metadata, assets, (p) => {
+        setExportProgress(p);
+      });
+      setExportResult(res);
+    } catch (err) {
+      setExportError(
+        err instanceof Error
+          ? err.message
+          : 'حدث خطأ غير متوقع أثناء تجهيز حزمة التشغيل دون إنترنت'
+      );
+    } finally {
+      setIsExportingOffline(false);
+    }
+  }, [isExportingOffline, metadata, assets]);
+
   // Keyboard Navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -666,21 +718,45 @@ export default function App() {
       {/* Top Floating Bar */}
       {!isFullscreen && (
         <header className="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-4 pt-3 sm:px-6 sm:pt-4">
-          {/* Speaker Identity Card */}
-          <div className="flex items-center gap-2.5 rounded-lg border border-[#0E4D36]/12 bg-white px-4 py-2 shadow-sm">
-            <span className="font-[var(--font-display)] text-sm font-bold text-[#C59B3B] sm:text-base">
-              المتحدث {speakerOrdinals[currentSpeaker.id - 1] ?? currentSpeaker.id}
-            </span>
-            <span aria-hidden="true" className="text-[#C59B3B]/60">
-              ·
-            </span>
-            <span className="font-[var(--font-display)] text-sm font-bold text-[#0E4D36] sm:text-base">
-              {currentSpeaker.name}
-            </span>
+          {/* Speaker Identity Card + Offline Readiness Status */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2.5 rounded-lg border border-[#0E4D36]/12 bg-white px-4 py-2 shadow-sm">
+              <span className="font-[var(--font-display)] text-sm font-bold text-[#C59B3B] sm:text-base">
+                المتحدث {speakerOrdinals[currentSpeaker.id - 1] ?? currentSpeaker.id}
+              </span>
+              <span aria-hidden="true" className="text-[#C59B3B]/60">
+                ·
+              </span>
+              <span className="font-[var(--font-display)] text-sm font-bold text-[#0E4D36] sm:text-base">
+                {currentSpeaker.name}
+              </span>
+            </div>
+
+            <OfflineReadinessBadge
+              isOnline={isOnline}
+              isOfflineReady={isOfflineReady}
+              isCaching={isCaching}
+              cachedCount={cachedCount}
+              isStandaloneFile={isStandaloneFile}
+              allAssetsPreloaded={allAssetsPreloaded}
+            />
           </div>
 
-          {/* Floating Utility Toolbar Card */}
-          <div className="flex items-center gap-1 rounded-lg border border-[#0E4D36]/12 bg-white px-2 py-1.5 shadow-sm">
+          {/* Floating Utility Toolbar & Offline Download CTA */}
+          <div className="flex flex-wrap items-center gap-2">
+            <OfflineDownloadButton
+              isExporting={isExportingOffline}
+              onExport={handleExportOfflineZip}
+            />
+
+            <PWAInstallButton
+              isInstallable={isInstallable}
+              isInstalled={isInstalled}
+              isIOS={isIOS}
+              onInstall={install}
+            />
+
+            <div className="flex items-center gap-1 rounded-lg border border-[#0E4D36]/12 bg-white px-2 py-1.5 shadow-sm">
             <button
               type="button"
               onClick={() => setShowOverview(true)}
@@ -752,6 +828,7 @@ export default function App() {
             >
               <Maximize2 className="h-4 w-4" />
             </button>
+            </div>
           </div>
         </header>
       )}
@@ -1133,6 +1210,16 @@ export default function App() {
           onClose={() => setShowOverview(false)}
         />
       )}
+
+      {/* Offline ZIP Export Progress & Instructions Modal */}
+      <OfflineExportDialog
+        isOpen={exportDialogOpen}
+        isExporting={isExportingOffline}
+        progress={exportProgress}
+        result={exportResult}
+        error={exportError}
+        onClose={() => setExportDialogOpen(false)}
+      />
     </div>
     </MotionConfig>
   );
