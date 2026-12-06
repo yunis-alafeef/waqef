@@ -24,7 +24,7 @@ export const Slide03Importance: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[0]?.name || 'الطالب الأول';
+  const speaker = metadata.students[0]?.name || 'يونس العفيف';
   const step = isPrintMode ? 99 : visibleStep;
 
   const dimensions = [
@@ -167,7 +167,7 @@ export const Slide04Objectives: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[1]?.name || 'الطالب الثاني';
+  const speaker = metadata.students[1]?.name || 'محمد السنباني';
   const step = isPrintMode ? 99 : visibleStep;
 
   const objectives = [
@@ -312,7 +312,7 @@ export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[1]?.name || 'الطالب الثاني';
+  const speaker = metadata.students[1]?.name || 'محمد السنباني';
   const step = isPrintMode ? 99 : visibleStep;
 
   const concepts = [

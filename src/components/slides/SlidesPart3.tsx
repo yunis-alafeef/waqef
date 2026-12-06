@@ -25,7 +25,7 @@ export const Slide06Waterfall: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[2]?.name || 'الطالب الثالث';
+  const speaker = metadata.students[2]?.name || 'يعقوب الحكيم';
   const step = isPrintMode ? 99 : visibleStep;
 
   const stages = [
@@ -140,7 +140,7 @@ export const Slide07Architecture: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[2]?.name || 'الطالب الثالث';
+  const speaker = metadata.students[2]?.name || 'يعقوب الحكيم';
   const step = isPrintMode ? 99 : visibleStep;
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
@@ -333,7 +333,7 @@ export const Slide08Requirements: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[2]?.name || 'الطالب الثالث';
+  const speaker = metadata.students[2]?.name || 'يعقوب الحكيم';
   const step = isPrintMode ? 99 : visibleStep;
 
   const roles = [

@@ -24,7 +24,7 @@ export const Slide09ContextDiagram: React.FC<SlideComponentProps> = React.memo((
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[3]?.name || 'الطالب الرابع';
+  const speaker = metadata.students[3]?.name || 'علي الدلالي';
   const step = isPrintMode ? 99 : visibleStep;
 
   return (
@@ -43,7 +43,7 @@ export const Slide10DfdLevel0: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[3]?.name || 'الطالب الرابع';
+  const speaker = metadata.students[3]?.name || 'علي الدلالي';
   const step = isPrintMode ? 99 : visibleStep;
 
   return (
@@ -63,7 +63,7 @@ export const Slide11OCR: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[3]?.name || 'الطالب الرابع';
+  const speaker = metadata.students[3]?.name || 'علي الدلالي';
   const step = isPrintMode ? 99 : visibleStep;
 
   const pipeline = [

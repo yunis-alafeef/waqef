@@ -203,7 +203,7 @@ export const Slide02Story: React.FC<SlideComponentProps> = React.memo(({
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[0]?.name || 'الطالب الأول';
+  const speaker = metadata.students[0]?.name || 'يونس العفيف';
   const step = isPrintMode ? 99 : visibleStep;
 
   const storySteps = [

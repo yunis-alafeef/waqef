@@ -211,6 +211,21 @@ export async function deleteAsset(key: AssetSlotKey): Promise<void> {
   });
 }
 
+const LEGACY_PLACEHOLDER_STUDENT_NAMES = new Set([
+  'الطالب الأول',
+  'الطالب الثاني',
+  'الطالب الثالث',
+  'الطالب الرابع',
+  'الطالب الخامس',
+]);
+
+const LEGACY_PLACEHOLDER_VALUES = {
+  supervisorName: new Set(['د. / المشرف الأكاديمي (يُحدّث من استوديو المحتوى)']),
+  university: new Set(['الجامعة (تُحدّث من استوديو المحتوى)']),
+  college: new Set(['كلية الهندسة وتقنية المعلومات']),
+  academicYear: new Set(['2025 – 2026 م']),
+};
+
 function mergeStudentsPreservingNames(
   fallbackStudents: ProjectMetadata['students'],
   savedStudents?: ProjectMetadata['students']
@@ -221,24 +236,51 @@ function mergeStudentsPreservingNames(
   return fallbackStudents.map((def, idx) => {
     const saved = savedStudents[idx];
     const cleanName = saved?.name?.trim();
+    const shouldUseSaved = cleanName && !LEGACY_PLACEHOLDER_STUDENT_NAMES.has(cleanName);
     return {
       ...def,
-      name: cleanName ? cleanName : def.name,
+      name: shouldUseSaved ? cleanName : def.name,
     };
   });
+}
+
+function resolveMetadataFields(
+  base: ProjectMetadata,
+  incoming: ProjectMetadata,
+  fallback: ProjectMetadata
+): ProjectMetadata {
+  const pick = (val: string | undefined, legacySet: Set<string>, fb: string) => {
+    const trimmed = val?.trim();
+    if (!trimmed || legacySet.has(trimmed)) return fb;
+    return trimmed;
+  };
+
+  return {
+    ...base,
+    ...incoming,
+    supervisorName: pick(
+      incoming.supervisorName,
+      LEGACY_PLACEHOLDER_VALUES.supervisorName,
+      fallback.supervisorName
+    ),
+    university: pick(incoming.university, LEGACY_PLACEHOLDER_VALUES.university, fallback.university),
+    college: pick(incoming.college, LEGACY_PLACEHOLDER_VALUES.college, fallback.college),
+    academicYear: pick(
+      incoming.academicYear,
+      LEGACY_PLACEHOLDER_VALUES.academicYear,
+      fallback.academicYear
+    ),
+    students: mergeStudentsPreservingNames(fallback.students, incoming.students),
+    previousStudies: incoming.previousStudies ?? base.previousStudies,
+    techLayers: incoming.techLayers?.length ? incoming.techLayers : base.techLayers,
+    timelinePhases: incoming.timelinePhases?.length ? incoming.timelinePhases : base.timelinePhases,
+  };
 }
 
 export async function loadProjectMetadata(fallback: ProjectMetadata): Promise<ProjectMetadata> {
   const seed = await getOfflineSeed();
   const baseFallback = seed?.metadata
-    ? {
-        ...fallback,
-        ...seed.metadata,
-        students: mergeStudentsPreservingNames(fallback.students, seed.metadata.students),
-        previousStudies: seed.metadata.previousStudies ?? fallback.previousStudies,
-        techLayers: seed.metadata.techLayers?.length ? seed.metadata.techLayers : fallback.techLayers,
-        timelinePhases: seed.metadata.timelinePhases?.length ? seed.metadata.timelinePhases : fallback.timelinePhases,
-      }
+    ? resolveMetadataFields(fallback, seed.metadata, fallback)
     : fallback;
 
   try {
@@ -253,14 +295,7 @@ export async function loadProjectMetadata(fallback: ProjectMetadata): Promise<Pr
 
     if (!stored) return baseFallback;
 
-    return {
-      ...baseFallback,
-      ...stored,
-      students: mergeStudentsPreservingNames(fallback.students, stored.students),
-      previousStudies: stored.previousStudies ?? baseFallback.previousStudies,
-      techLayers: stored.techLayers?.length ? stored.techLayers : baseFallback.techLayers,
-      timelinePhases: stored.timelinePhases?.length ? stored.timelinePhases : baseFallback.timelinePhases,
-    };
+    return resolveMetadataFields(baseFallback, stored, fallback);
   } catch {
     return baseFallback;
   }

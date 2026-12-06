@@ -20,7 +20,7 @@ export const Slide12OperationsTech: React.FC<SlideComponentProps> = React.memo((
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[4]?.name || 'الطالب الخامس';
+  const speaker = metadata.students[4]?.name || 'محمد شريف';
   const step = isPrintMode ? 99 : visibleStep;
 
   const processChain = [
@@ -120,7 +120,7 @@ export const Slide13ProgressTesting: React.FC<SlideComponentProps> = React.memo(
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[4]?.name || 'الطالب الخامس';
+  const speaker = metadata.students[4]?.name || 'محمد شريف';
   const step = isPrintMode ? 99 : visibleStep;
 
   const completedItems = [
@@ -251,7 +251,7 @@ export const Slide14TimelineClosing: React.FC<SlideComponentProps> = React.memo(
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[4]?.name || 'الطالب الخامس';
+  const speaker = metadata.students[4]?.name || 'محمد شريف';
   const step = isPrintMode ? 99 : visibleStep;
   const logos = [
     { asset: assets.universityLogo, label: 'شعار الجامعة' },
