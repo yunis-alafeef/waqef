@@ -79,7 +79,7 @@ export const SlideFrame: React.FC<SlideFrameProps> = React.memo(({
             >
               {slide.numberLabel}
             </span>
-            <span className={`mt-1 text-xs tabular-nums ${mutedText}`}>من 15</span>
+            <span className={`mt-1 text-xs tabular-nums ${mutedText}`}>من 14</span>
           </div>
         )}
       </header>

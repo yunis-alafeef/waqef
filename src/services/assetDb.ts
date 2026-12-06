@@ -20,7 +20,7 @@ export const ASSET_SLOT_CONFIGS: AssetSlotConfig[] = [
     key: 'universityLogo',
     label: 'شعار الجامعة',
     description: 'يظهر في الغلاف الرسمي وخاتمة العرض',
-    usedInSlides: 'الشريحة 01، الشريحة 15',
+    usedInSlides: 'الشريحة 01، الشريحة 14',
     recommendedAspect: '1:1 أو أفقي بخلفية شفافة',
   },
   {
@@ -41,14 +41,14 @@ export const ASSET_SLOT_CONFIGS: AssetSlotConfig[] = [
     key: 'projectLogo',
     label: 'شعار المشروع',
     description: 'الشعار المعتمد للمنصة الرقمية (إن وجد)',
-    usedInSlides: 'الشريحة 01، الشريحة 09، الشريحة 15',
+    usedInSlides: 'الشريحة 01، الشريحة 07، الشريحة 14',
     recommendedAspect: '1:1 PNG أو SVG',
   },
   {
     key: 'awqafLogo',
     label: 'شعار الهيئة العامة للأوقاف',
     description: 'ملف الشعار الرسمي المستقل للهيئة',
-    usedInSlides: 'الشريحة 01، الشريحة 15',
+    usedInSlides: 'الشريحة 01، الشريحة 14',
     recommendedAspect: 'PNG أو SVG رسمي مستقل',
     notice: 'يُرفع ملف الشعار الرسمي بشكل منفصل عند توفره فقط.',
   },
@@ -70,28 +70,28 @@ export const ASSET_SLOT_CONFIGS: AssetSlotConfig[] = [
     key: 'ibbPhoto',
     label: 'صورة محافظة إب',
     description: 'مشهد بصري لمعالم أو طبيعة محافظة إب كنموذج للدراسة',
-    usedInSlides: 'الشريحة 01، الشريحة 05',
+    usedInSlides: 'الشريحة 01، الشريحة 04',
     recommendedAspect: '16:9',
   },
   {
     key: 'mapPhoto',
     label: 'خريطة محافظة إب / GIS',
-    description: 'خريطة معتمدة أو لقطة توضيحية لمحافظة إب',
-    usedInSlides: 'الافتتاحية، الشريحة 12',
+    description: 'صورة خريطة مساندة لمحافظة إب في الافتتاحية والغطاء',
+    usedInSlides: 'الافتتاحية، الشريحة 01 (عند عدم رفع صورة إب)',
     recommendedAspect: '4:3 أو 16:9',
   },
   {
     key: 'previousStudiesPhoto',
     label: 'صورة أو وثيقة الدراسات السابقة',
     description: 'صورة مرجعية مساندة لشريحة الخلفية النظرية',
-    usedInSlides: 'الشريحة 06',
+    usedInSlides: 'الشريحة 05',
     recommendedAspect: '4:3',
   },
   {
     key: 'fieldInspectionPhoto',
     label: 'صورة المعاينة الميدانية',
-    description: 'توثيق النزول الميداني والمقابلات إن وجدت',
-    usedInSlides: 'الشريحة 07',
+    description: 'أصل أرشيفي احتياطي للمعاينة الميدانية إن وجدت',
+    usedInSlides: 'الأرشيف الاحتياطي',
     recommendedAspect: '16:9 أو 4:3',
   },
 ];
@@ -211,13 +211,30 @@ export async function deleteAsset(key: AssetSlotKey): Promise<void> {
   });
 }
 
+function mergeStudentsPreservingNames(
+  fallbackStudents: ProjectMetadata['students'],
+  savedStudents?: ProjectMetadata['students']
+): ProjectMetadata['students'] {
+  if (!savedStudents || savedStudents.length !== fallbackStudents.length) {
+    return fallbackStudents;
+  }
+  return fallbackStudents.map((def, idx) => {
+    const saved = savedStudents[idx];
+    const cleanName = saved?.name?.trim();
+    return {
+      ...def,
+      name: cleanName ? cleanName : def.name,
+    };
+  });
+}
+
 export async function loadProjectMetadata(fallback: ProjectMetadata): Promise<ProjectMetadata> {
   const seed = await getOfflineSeed();
   const baseFallback = seed?.metadata
     ? {
         ...fallback,
         ...seed.metadata,
-        students: seed.metadata.students?.length === 5 ? seed.metadata.students : fallback.students,
+        students: mergeStudentsPreservingNames(fallback.students, seed.metadata.students),
         previousStudies: seed.metadata.previousStudies ?? fallback.previousStudies,
         techLayers: seed.metadata.techLayers?.length ? seed.metadata.techLayers : fallback.techLayers,
         timelinePhases: seed.metadata.timelinePhases?.length ? seed.metadata.timelinePhases : fallback.timelinePhases,
@@ -239,7 +256,7 @@ export async function loadProjectMetadata(fallback: ProjectMetadata): Promise<Pr
     return {
       ...baseFallback,
       ...stored,
-      students: stored.students?.length === 5 ? stored.students : baseFallback.students,
+      students: mergeStudentsPreservingNames(fallback.students, stored.students),
       previousStudies: stored.previousStudies ?? baseFallback.previousStudies,
       techLayers: stored.techLayers?.length ? stored.techLayers : baseFallback.techLayers,
       timelinePhases: stored.timelinePhases?.length ? stored.timelinePhases : baseFallback.timelinePhases,

@@ -477,7 +477,7 @@ export const AssetStudioModal: React.FC<AssetStudioModalProps> = ({
               <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-5">
                 <div className="mb-3">
                   <h3 className="font-[var(--font-display)] text-sm font-bold text-[#0E4D36]">
-                    الدراسات السابقة الفعلية من الفصل الأول (تظهر في الشريحة 06)
+                    الدراسات السابقة الفعلية من الفصل الأول (تظهر في الشريحة 05)
                   </h3>
                   <p className="text-xs text-[#525B55]">
                     أدرج هنا أسماء الدراسات والباحثين والسنوات كما وردت حرفياً في وثيقة الفصل الأول
@@ -543,7 +543,7 @@ export const AssetStudioModal: React.FC<AssetStudioModalProps> = ({
               {/* Tech Layers */}
               <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-5">
                 <h3 className="mb-3 font-[var(--font-display)] text-sm font-bold text-[#0E4D36]">
-                  التقنيات المعتمدة في المشروع (الشريحة 13)
+                  التقنيات المعتمدة في المشروع (الشريحة 12)
                 </h3>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {draftMetadata.techLayers.map((layer, idx) => (
@@ -580,7 +580,7 @@ export const AssetStudioModal: React.FC<AssetStudioModalProps> = ({
               {/* Timeline Phases */}
               <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-5">
                 <h3 className="mb-3 font-[var(--font-display)] text-sm font-bold text-[#0E4D36]">
-                  مراحل الخطة الزمنية الفعلية (الشريحة 15)
+                  مراحل الخطة الزمنية الفعلية (الشريحة 14)
                 </h3>
                 <div className="space-y-2.5">
                   {draftMetadata.timelinePhases.map((phase, idx) => (

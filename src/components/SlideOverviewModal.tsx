@@ -26,7 +26,7 @@ export const SlideOverviewModal: React.FC<SlideOverviewModalProps> = ({
         <header className="flex items-center justify-between border-b border-[#0E4D36]/15 bg-[#0E4D36] px-6 py-4 text-[#FAF7F0]">
           <div>
             <h2 className="font-[var(--font-display)] text-lg font-bold">
-              فهرس الشرائح وتوزيع المتحدثين (15 شريحة)
+              فهرس الشرائح وتوزيع المتحدثين (14 شريحة)
             </h2>
             <p className="text-xs text-[#DFC070]">اختر أي شريحة للانتقال المباشر</p>
           </div>

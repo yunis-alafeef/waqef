@@ -12,8 +12,8 @@ import { SlideFrame } from './SlideFrame';
 import { IslamicGeometricLattice } from '../visuals/IslamicMotifs';
 import { KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
 
-/* SLIDE 13 — إدارة العمليات والتقنيات */
-export const Slide13OperationsTech: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 12 — إدارة العمليات والمعمارية التقنية */
+export const Slide12OperationsTech: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
@@ -24,19 +24,19 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = React.memo((
   const step = isPrintMode ? 99 : visibleStep;
 
   const processChain = [
-    'الأصل الوقفي',
-    'الوثائق والموقع',
-    'العقود والإيجارات',
-    'الإيرادات والتحصيل',
-    'شروط الواقفين والمستفيدون',
+    'الأصل والحصر المكاني',
+    'الوثائق وOCR',
+    'شروط الواقفين',
+    'العقود والمالية',
+    'الخدمات الإلكترونية',
   ];
 
   return (
     <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
       <div className="flex h-full flex-col justify-between gap-5">
-        <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-5">
+        <div className="rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5">
           <div className="mb-3 text-xs font-semibold text-[#C59B3B]">
-            سلسلة ترابط العمليات الأساسية في المنصة
+            سلسلة ترابط العمليات الأساسية في المنصة (من الحصر الجغرافي حتى الخدمات الإلكترونية)
           </div>
           <div className="flex items-stretch gap-1.5">
             {processChain.map((item, idx) => (
@@ -47,7 +47,7 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = React.memo((
                   delay={0.04 + idx * 0.06}
                   className="flex flex-1"
                 >
-                  <div className="flex w-full items-center gap-2.5 rounded-lg border border-[#0E4D36]/15 bg-[#FAF7F0] px-4 py-3">
+                  <div className="flex w-full items-center gap-2.5 rounded-lg border border-[#0E4D36]/15 bg-white px-4 py-3">
                     <span className="font-[var(--font-mono)] text-xs font-bold text-[#0E4D36] tabular-nums">
                       0{idx + 1}
                     </span>
@@ -76,7 +76,7 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = React.memo((
               show={step >= (idx < 3 ? 3 : 4)}
               isPrintMode={isPrintMode}
               delay={0.04 + (idx % 3) * 0.06}
-              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5"
+              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
             >
               <div>
                 <div className="mb-2 flex items-center justify-between">
@@ -100,20 +100,20 @@ export const Slide13OperationsTech: React.FC<SlideComponentProps> = React.memo((
         >
           <div className="flex items-center gap-2 font-semibold text-[#DFC070]">
             <ShieldCheck className="h-4.5 w-4.5" />
-            <span>المعمارية المعتمدة: Clean Architecture</span>
+            <span>المعمارية المعتمدة: Clean Architecture + PostGIS</span>
           </div>
           <span className="text-[#FAF7F0]/85">
-            فصل واضح للمسؤوليات يسهل الاختبار، الصيانة، وتكامل طبقات OCR وPostGIS بأمان.
+            فصل واضح للمسؤوليات يسهل الاختبار والصيانة وتكامل طبقات OCR والخرائط المكانية بأمان.
           </span>
         </KeynoteReveal>
       </div>
     </SlideFrame>
   );
 });
-Slide13OperationsTech.displayName = 'Slide13OperationsTech';
+Slide12OperationsTech.displayName = 'Slide12OperationsTech';
 
-/* SLIDE 14 — ما الذي أنجزناه وما الذي تبقى؟ + الاختبار المقترح */
-export const Slide14ProgressTesting: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 13 — ما الذي أنجزناه وما الذي تبقى؟ + الاختبار المقترح */
+export const Slide13ProgressTesting: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
@@ -126,20 +126,20 @@ export const Slide14ProgressTesting: React.FC<SlideComponentProps> = React.memo(
   const completedItems = [
     'إعداد الفصول الثلاثة الأولى من وثيقة المشروع.',
     'دراسة الخلفية النظرية والدراسات السابقة ذات الصلة.',
-    'دراسة واقع إدارة الممتلكات الوقفية في نموذج إب.',
-    'تحديد المشكلة والأهداف والنطاق الجغرافي والوظيفي.',
-    'إجراء دراسة الجدوى للمنصة المقترحة.',
-    'جمع وتحليل المعلومات بالمقابلات والاستبيانات والمعاينة.',
-    'تحديد المتطلبات الوظيفية وغير الوظيفية للنظام.',
-    'تحليل العمليات وإعداد التصورات التصميمية الأولية.',
+    'تحديد الأهداف والنطاق الجغرافي (إب) والوظيفي المعتمد.',
+    'تحديد الأدوار الأربعة الأساسية والعمليات السبع والمتطلبات.',
+    'بناء المخطط البيئي للنظام (4 كيانات رئيسية) والمخطط الصفري (DFD 0).',
+    'تصميم التصور المعماري العام ومعمارية Clean Architecture.',
+    'هيكلة مسار الأرشفة الذكية (OCR / SHA-256) والمراجعة البشرية.',
+    'تحديد معايير الجودة الثمانية وخطة الاختبار المقترحة.',
   ];
 
   const remainingItems = [
-    'استكمال التصميم التفصيلي للنظام وقاعدة البيانات.',
-    'تطوير وبرمجة مكونات المنصة وطبقاتها.',
+    'استكمال التصميم التفصيلي للنظام ومخططات قاعدة البيانات.',
+    'تطوير وبرمجة مكونات المنصة والعمليات السبع وطبقاتها.',
     'تكامل الوحدات وقاعدة البيانات المكانية (PostGIS) وOCR.',
-    'اختبار الوظائف والتحقق من النتائج الفعلية.',
-    'معالجة الملاحظات وتحسين الأداء والأمان.',
+    'اختبار الوظائف والتحقق من النتائج الفعلية ومخازن البيانات الثمانية.',
+    'معالجة الملاحظات وتحسين الأداء والأمان وصلاحيات RBAC.',
     'تجهيز النسخة النهائية واستكمال التوثيق.',
   ];
 
@@ -159,7 +159,7 @@ export const Slide14ProgressTesting: React.FC<SlideComponentProps> = React.memo(
             show={step >= 1}
             isPrintMode={isPrintMode}
             direction="right"
-            className="flex flex-col rounded-xl border border-[#0E4D36]/25 bg-[#FAF7F0] p-6"
+            className="flex flex-col rounded-xl border border-[#0E4D36]/25 bg-white p-6"
           >
             <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/12 pb-2.5">
               <div>
@@ -241,10 +241,10 @@ export const Slide14ProgressTesting: React.FC<SlideComponentProps> = React.memo(
     </SlideFrame>
   );
 });
-Slide14ProgressTesting.displayName = 'Slide14ProgressTesting';
+Slide13ProgressTesting.displayName = 'Slide13ProgressTesting';
 
-/* SLIDE 15 — الخطة الزمنية والخاتمة */
-export const Slide15TimelineClosing: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 14 — الخطة الزمنية والخاتمة */
+export const Slide14TimelineClosing: React.FC<SlideComponentProps> = React.memo(({
   metadata,
   assets,
   visibleStep = 99,
@@ -284,9 +284,9 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = React.memo(
         ) : (
           <div className="text-left">
             <span className="font-[var(--font-mono)] text-[30px] font-semibold text-[#DFC070] tabular-nums">
-              15
+              14
             </span>
-            <span className="mr-1.5 text-sm text-[#DFC070]/80">من 15</span>
+            <span className="mr-1.5 text-sm text-[#DFC070]/80">من 14</span>
           </div>
         )}
       </header>
@@ -389,4 +389,4 @@ export const Slide15TimelineClosing: React.FC<SlideComponentProps> = React.memo(
     </div>
   );
 });
-Slide15TimelineClosing.displayName = 'Slide15TimelineClosing';
+Slide14TimelineClosing.displayName = 'Slide14TimelineClosing';

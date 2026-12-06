@@ -10,33 +10,32 @@ import {
   MapPinned,
   ScanText,
   Scale,
-  Users,
   Wallet,
 } from 'lucide-react';
 import { SlideComponentProps } from './SlidesPart1';
 import { SlideFrame } from './SlideFrame';
 import { KeynoteReveal } from './MotionPrimitives';
 
-/* SLIDE 04 — أهمية المشروع والمستفيدون */
-export const Slide04Importance: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 03 — أهمية المشروع والأطراف المستفيدة (4 كيانات رئيسية) */
+export const Slide03Importance: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
   isPrintMode,
   hideStaticChrome,
 }) => {
-  const speaker = metadata.students[1]?.name || 'الطالب الثاني';
+  const speaker = metadata.students[0]?.name || 'الطالب الأول';
   const step = isPrintMode ? 99 : visibleStep;
 
   const dimensions = [
     {
       title: 'الأهمية الإدارية',
-      desc: 'تحسين تنظيم بيانات الممتلكات ومتابعتها ورفع كفاءة الإشراف المؤسسي.',
+      desc: 'تنظيم بيانات الممتلكات ومتابعتها ورفع كفاءة الحوكمة والإشراف المؤسسي.',
       icon: FolderKanban,
     },
     {
       title: 'الأهمية الوثائقية',
-      desc: 'حفظ الوثائق والبصائر من التلف والضياع وتسهيل استرجاعها عند الحاجة.',
+      desc: 'حفظ الوثائق والبصائر من التلف والضياع وتسهيل استرجاعها بالبحث النصي.',
       icon: FileArchive,
     },
     {
@@ -46,17 +45,32 @@ export const Slide04Importance: React.FC<SlideComponentProps> = React.memo(({
     },
     {
       title: 'الأهمية المالية',
-      desc: 'تنظيم العقود والإيرادات والمستحقات وصرفها وفق مصارف الوقف.',
+      desc: 'تنظيم العقود والإيرادات والمستحقات وصرف الغلة وفق مصارف وشروط الواقفين.',
       icon: Wallet,
     },
   ];
 
   const beneficiaries = [
-    { name: 'الهيئة أو الجهة المشرفة على الأوقاف', role: 'الحوكمة والرقابة وإصدار التقارير', icon: Landmark },
-    { name: 'نظار الأوقاف والمتولون', role: 'متابعة الأصول والعقود والالتزام بالشروط', icon: Scale },
-    { name: 'الوكلاء والموظفون الميدانيون', role: 'توثيق المعاينات الميدانية وتحديث البيانات', icon: Users },
-    { name: 'المستأجرون', role: 'وضوح العقود والاستحقاقات وسهولة المعاملات', icon: Building },
-    { name: 'المستفيدون', role: 'ضمان وصول العوائد لمستحقيها وفق شرط الواقف', icon: BookOpen },
+    {
+      name: 'موظف إدارة الأوقاف',
+      role: 'الحصر الجغرافي، الأرشفة، إدارة الصلاحيات، وسجلات التدقيق',
+      icon: Landmark,
+    },
+    {
+      name: 'الناظر أو الوكيل',
+      role: 'تحديث الأوقاف واعتماد العقود وشروط التوزيع والصرف المالي',
+      icon: Scale,
+    },
+    {
+      name: 'المستأجر',
+      role: 'طلبات الاستئجار، استعراض العقود، وسداد الإيجارات والفواتير',
+      icon: Building,
+    },
+    {
+      name: 'المستفيد',
+      role: 'متابعة الاستحقاقات، الحوالات، وحالة الطلبات الإلكترونية',
+      icon: BookOpen,
+    },
   ];
 
   return (
@@ -75,7 +89,7 @@ export const Slide04Importance: React.FC<SlideComponentProps> = React.memo(({
                   show={step >= Math.floor(idx / 2) + 1}
                   isPrintMode={isPrintMode}
                   delay={0.04 + (idx % 2) * 0.06}
-                  className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-6"
+                  className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-6"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0E4D36] text-[#FAF7F0]">
@@ -97,35 +111,42 @@ export const Slide04Importance: React.FC<SlideComponentProps> = React.memo(({
           </div>
         </div>
 
-        <div className="col-span-5 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-[#0E4D36]/10 pb-3">
+        <div className="col-span-5 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-[#0E4D36]/12 pb-3">
             <div>
-              <div className="text-xs font-semibold text-[#C59B3B]">الفئات المستفيدة</div>
+              <div className="text-xs font-semibold text-[#C59B3B]">الأطراف المستفيدة المعتمدة</div>
               <h3 className="font-[var(--font-display)] text-lg font-bold text-[#0E4D36]">
-                الأطراف المرتبطة بالمنصة
+                الكيانات الأربع المرتبطة بالمنصة
               </h3>
             </div>
-            <span className="text-xs text-[#525B55] tabular-nums">5 فئات</span>
+            <span className="rounded-md bg-[#0E4D36]/10 px-2.5 py-1 text-xs font-semibold text-[#0E4D36] tabular-nums">
+              4 كيانات رئيسية
+            </span>
           </div>
 
-          <div className="flex flex-1 flex-col justify-between gap-3">
+          <div className="flex flex-1 flex-col justify-between gap-3.5">
             {beneficiaries.map((b, idx) => {
               const Icon = b.icon;
               return (
                 <KeynoteReveal
                   key={b.name}
-                  show={step >= (idx < 3 ? 3 : 4)}
+                  show={step >= (idx < 2 ? 3 : 4)}
                   isPrintMode={isPrintMode}
-                  delay={0.04 + (idx % 3) * 0.06}
-                  className="flex items-center gap-3.5 rounded-lg border border-[#0E4D36]/10 bg-[#FAF7F0] px-4 py-3"
+                  delay={0.04 + (idx % 2) * 0.06}
+                  className="flex items-center gap-4 rounded-xl border border-[#0E4D36]/12 bg-white px-4 py-4 shadow-xs"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#0E4D36]/10 text-[#0E4D36]">
-                    <Icon className="h-4.5 w-4.5" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0E4D36]/10 text-[#0E4D36]">
+                    <Icon className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-bold text-[#1A1D1B]">{b.name}</div>
-                    <div className="truncate text-xs text-[#525B55]">{b.role}</div>
+                    <div className="truncate font-[var(--font-display)] text-base font-bold text-[#1A1D1B]">
+                      {b.name}
+                    </div>
+                    <div className="mt-0.5 text-xs leading-relaxed text-[#525B55]">{b.role}</div>
                   </div>
+                  <span className="font-[var(--font-mono)] text-xs font-semibold text-[#C59B3B] tabular-nums">
+                    0{idx + 1}
+                  </span>
                 </KeynoteReveal>
               );
             })}
@@ -135,10 +156,10 @@ export const Slide04Importance: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide04Importance.displayName = 'Slide04Importance';
+Slide03Importance.displayName = 'Slide03Importance';
 
-/* SLIDE 05 — أهداف المشروع ونطاقه */
-export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 04 — أهداف المشروع ونطاقه (النطاق الوظيفي 7 عمليات) */
+export const Slide04Objectives: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
@@ -177,12 +198,13 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
   ];
 
   const functionalScope = [
-    'إدارة الأصول الوقفية',
-    'الوثائق والأرشفة',
-    'البيانات الجغرافية',
-    'العقود والإيجارات',
-    'المعاملات المالية',
+    'الحسابات والصلاحيات',
+    'الأوقاف والحصر الجغرافي',
+    'الوثائق والأرشفة بـ OCR',
     'شروط الواقفين والمستفيدون',
+    'العقود والإيجارات',
+    'المعاملات المالية والتحصيل',
+    'الخدمات الإلكترونية والطلبات',
   ];
 
   return (
@@ -196,7 +218,7 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
           <div className="text-xs font-semibold text-[#DFC070]">الهدف العام للمشروع</div>
           <p className="mt-1 font-[var(--font-display)] text-xl font-bold">
             تصميم منظومة رقمية متكاملة توحّد حصر الممتلكات الوقفية وأرشفة وثائقها وإسقاطها
-            المكاني وإدارة عقودها وعوائدها في نموذج تطبيقي لمحافظة إب.
+            المكاني وإدارة عقودها وعوائدها وخدماتها الإلكترونية في نموذج تطبيقي لمحافظة إب.
           </p>
         </KeynoteReveal>
 
@@ -209,7 +231,7 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
                 show={step >= (idx < 2 ? 2 : 3)}
                 isPrintMode={isPrintMode}
                 delay={0.04 + (idx % 2) * 0.06}
-                className="flex items-start gap-4 rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
+                className="flex items-start gap-4 rounded-xl border border-[#0E4D36]/15 bg-white p-5"
               >
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
                   <Icon className="h-5 w-5" />
@@ -236,7 +258,7 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
           direction="up"
           className="grid grid-cols-12 gap-5"
         >
-          <div className="col-span-5 flex items-center gap-4 rounded-xl border border-[#C59B3B]/40 bg-white p-4">
+          <div className="col-span-4 flex items-center gap-4 rounded-xl border border-[#C59B3B]/40 bg-white p-4">
             {assets.ibbPhoto?.dataUrl && (
               <img
                 src={assets.ibbPhoto.dataUrl}
@@ -253,12 +275,20 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
             </div>
           </div>
 
-          <div className="col-span-7 rounded-xl border border-[#0E4D36]/15 bg-white p-4">
-            <div className="mb-2 text-xs font-semibold text-[#C59B3B]">النطاق الوظيفي المعتمد</div>
-            <div className="grid grid-cols-3 gap-x-4 gap-y-2 text-xs font-medium text-[#1A1D1B]">
+          <div className="col-span-8 rounded-xl border border-[#0E4D36]/15 bg-white p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#C59B3B]">النطاق الوظيفي المعتمد</span>
+              <span className="font-[var(--font-mono)] text-xs font-semibold text-[#0E4D36]">
+                7 عمليات متكاملة
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-x-3 gap-y-2 text-xs font-medium text-[#1A1D1B]">
               {functionalScope.map((item, i) => (
-                <div key={item} className="flex items-center gap-1.5">
-                  <span className="font-[var(--font-mono)] text-xs text-[#0E4D36] tabular-nums">
+                <div
+                  key={item}
+                  className={`flex items-center gap-1.5 ${i === 6 ? 'col-span-2' : ''}`}
+                >
+                  <span className="font-[var(--font-mono)] text-xs font-bold text-[#0E4D36] tabular-nums">
                     0{i + 1}
                   </span>
                   <span>{item}</span>
@@ -271,10 +301,10 @@ export const Slide05Objectives: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide05Objectives.displayName = 'Slide05Objectives';
+Slide04Objectives.displayName = 'Slide04Objectives';
 
-/* SLIDE 06 — الخلفية النظرية والدراسات السابقة */
-export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 05 — الخلفية النظرية والدراسات السابقة */
+export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
@@ -299,7 +329,7 @@ export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
         <KeynoteReveal
           show={step >= 1}
           isPrintMode={isPrintMode}
-          className="rounded-xl border border-[#0E4D36]/15 bg-white p-4"
+          className="rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-4"
         >
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold text-[#C59B3B]">
@@ -313,7 +343,7 @@ export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
             {concepts.map((c, idx) => (
               <div
                 key={c}
-                className="flex items-center gap-2 rounded-lg border border-[#0E4D36]/12 bg-[#FAF7F0] px-3.5 py-2.5 text-xs font-semibold text-[#0E4D36]"
+                className="flex items-center gap-2 rounded-lg border border-[#0E4D36]/12 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0E4D36]"
               >
                 <span className="font-[var(--font-mono)] text-xs text-[#C59B3B] tabular-nums">
                   0{idx + 1}
@@ -331,7 +361,7 @@ export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
               show={step >= idx + 2}
               isPrintMode={isPrintMode}
               direction="up"
-              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5"
+              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
             >
               <div>
                 <div className="flex items-center justify-between text-xs text-[#525B55]">
@@ -369,8 +399,8 @@ export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
           <div>
             <div className="text-xs font-semibold text-[#DFC070]">الإضافة العلمية المقترحة</div>
             <p className="mt-1 text-xs leading-relaxed text-[#FAF7F0]/90">
-              توحيد الأرشفة بـ OCR والتمثيل المكاني بـ GIS مع إدارة العقود وتنفيذ شروط الواقفين في
-              منصة واحدة لنموذج إب.
+              توحيد الأرشفة بـ OCR والتمثيل المكاني بـ GIS مع إدارة العقود وتنفيذ شروط الواقفين
+              والخدمات الإلكترونية في منصة واحدة لنموذج إب.
             </p>
           </div>
         </KeynoteReveal>
@@ -378,4 +408,4 @@ export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide06Literature.displayName = 'Slide06Literature';
+Slide05Literature.displayName = 'Slide05Literature';

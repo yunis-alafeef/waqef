@@ -1,17 +1,11 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import {
   Building2,
   Coins,
-  FileSpreadsheet,
   FileText,
   MapPin,
-  Network,
   Play,
   ScrollText,
-  SearchX,
-  ShieldAlert,
-  Unlink,
 } from 'lucide-react';
 import { AssetSlotKey, ProjectMetadata, SlideDefinition, StoredAsset } from '../../types/presentation';
 import {
@@ -22,7 +16,7 @@ import {
   YemeniPropertyArchSVG,
 } from '../visuals/IslamicMotifs';
 import { SlideFrame } from './SlideFrame';
-import { EASE_OUT_LUX, KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
+import { KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
 
 export interface SlideComponentProps {
   slide: SlideDefinition;
@@ -109,7 +103,6 @@ export const Slide01Cover: React.FC<SlideComponentProps> = React.memo(({
       {/* Center Hero Composition */}
       <div className="relative z-10 grid flex-1 grid-cols-12 items-center gap-10 py-4">
         <div className="col-span-7 flex flex-col justify-center">
-          {/* Title, Gold Line, and Subtitle appear immediately in Step 1 */}
           <KeynoteReveal show={step >= 1} isPrintMode={isPrintMode} delay={0.04}>
             <div className="mb-3 flex items-center gap-3 text-base font-semibold text-[#DFC070]">
               <span>{metadata.defenseType}</span>
@@ -158,7 +151,7 @@ export const Slide01Cover: React.FC<SlideComponentProps> = React.memo(({
           </KeynoteReveal>
         </div>
 
-        {/* Visual Composition: 3D Yemen Map (Step 3) + Partial Historical Document (Step 4) */}
+        {/* Visual Composition: 3D Yemen Map (Step 3) + Historical Document (Step 4) */}
         <div className="relative col-span-5 flex h-[380px] items-center justify-center">
           <KeynoteReveal
             show={step >= 3}
@@ -193,15 +186,15 @@ export const Slide01Cover: React.FC<SlideComponentProps> = React.memo(({
 
       {/* Bottom Academic Footer */}
       <div className="relative z-10 flex items-center justify-between border-t border-[#DFC070]/20 pt-3 text-sm text-[#DFC070]/85">
-        <span>العرض المعتمد: الفصول الثلاثة الأولى من وثيقة المشروع</span>
-        <span className="font-[var(--font-mono)] tabular-nums">01 / 15</span>
+        <span>العرض المعتمد: الفصول الثلاثة الأولى ونمذجة تدفق البيانات</span>
+        <span className="font-[var(--font-mono)] tabular-nums">01 / 14</span>
       </div>
     </div>
   );
 });
 Slide01Cover.displayName = 'Slide01Cover';
 
-/* SLIDE 02 — افتتاحية قوية: لماذا هذا المشروع؟ */
+/* SLIDE 02 — المدخل القصصي: دورة حياة الأصل الوقفي والحاجة إلى توحيد المسار */
 export const Slide02Story: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
@@ -255,7 +248,7 @@ export const Slide02Story: React.FC<SlideComponentProps> = React.memo(({
             </div>
             <p className="text-lg leading-relaxed text-[#1A1D1B]">
               يمتلك الأصل الوقفي الواحد دورة حياة متصلة تبدأ من وثيقة الإنشاء وتنتهي بصرف الريع
-              لمستحقيه، إلا أن هذه الحلقات الخمس غالباً ما تكون موزعة بين ملفات ومكاتب منفصلة.
+              لمستحقيه؛ وتوحيد هذه الحلقات الخمس ضمن منظومة رقمية مترابطة يختصر الجهد ويحفظ الحقوق.
             </p>
           </div>
 
@@ -330,9 +323,9 @@ export const Slide02Story: React.FC<SlideComponentProps> = React.memo(({
           isPrintMode={isPrintMode}
           className="flex items-center justify-between gap-6 rounded-xl border border-[#C59B3B]/45 bg-[#0E4D36] px-8 py-5 text-[#FAF7F0]"
         >
-          <span className="shrink-0 text-sm font-semibold text-[#DFC070]">السؤال المحوري</span>
+          <span className="shrink-0 text-sm font-semibold text-[#DFC070]">المرتكز التوجيهي</span>
           <p className="font-[var(--font-display)] text-2xl font-bold">
-            «كيف يمكن الوصول إلى جميع المعلومات المرتبطة بهذا الأصل الوقفي من مكان واحد؟»
+            «كيف نوحّد مسار الأصل الوقفي في منصة رقمية واحدة تخدم جميع الأطراف المعنية؟»
           </p>
         </KeynoteReveal>
       </div>
@@ -340,164 +333,3 @@ export const Slide02Story: React.FC<SlideComponentProps> = React.memo(({
   );
 });
 Slide02Story.displayName = 'Slide02Story';
-
-/* SLIDE 03 — المشكلة البحثية */
-export const Slide03Problem: React.FC<SlideComponentProps> = React.memo(({
-  slide,
-  metadata,
-  visibleStep = 99,
-  isPrintMode,
-  hideStaticChrome,
-}) => {
-  const speaker = metadata.students[0]?.name || 'الطالب الأول';
-  const step = isPrintMode ? 99 : visibleStep;
-
-  const challenges = [
-    {
-      num: '01',
-      title: 'صعوبة حصر الممتلكات وتوثيقها وحمايتها',
-      detail: 'تعدد مصادر القيد الورقي يزيد احتمالية الفقد أو عدم اكتمال بيانات الأصول.',
-      icon: ShieldAlert,
-    },
-    {
-      num: '02',
-      title: 'صعوبة أرشفة الوثائق والبصائر والبحث داخلها',
-      detail: 'تبقى الوثائق المصورة أو الورقية صعبة الاسترجاع عند الحاجة إلى معلومة محددة.',
-      icon: SearchX,
-    },
-    {
-      num: '03',
-      title: 'عدم الربط بين الوثائق العقارية والمواقع والحدود',
-      detail: 'غياب الإسقاط المكاني يحول دون التحقق البصري السريع من موقع الأصل وحدوده.',
-      icon: Unlink,
-    },
-    {
-      num: '04',
-      title: 'الاعتماد على الإجراءات اليدوية في العقود والعوائد',
-      detail: 'إدارة الإيجارات والتحصيل وتوزيع الريع يدوياً تبطئ المتابعة وتضعف التوثيق.',
-      icon: FileSpreadsheet,
-    },
-  ];
-
-  return (
-    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
-      <div className="grid h-full grid-cols-12 gap-7">
-        <div className="col-span-8 flex flex-col justify-between gap-4">
-          <KeynoteReveal
-            show={step >= 1}
-            isPrintMode={isPrintMode}
-            className="rounded-xl border border-[#C59B3B]/40 bg-[#FAF7F0] px-6 py-4"
-          >
-            <div className="mb-1 text-xs font-semibold text-[#C59B3B]">المشكلة البحثية الرئيسية</div>
-            <p className="font-[var(--font-display)] text-xl font-bold leading-relaxed text-[#0E4D36]">
-              الاعتماد على الأساليب التقليدية والبيانات المتفرقة في حصر الممتلكات الوقفية وتوثيقها
-              وإدارتها.
-            </p>
-          </KeynoteReveal>
-
-          <div className="grid flex-1 grid-cols-2 gap-4">
-            {challenges.map((ch, idx) => {
-              const Icon = ch.icon;
-              return (
-                <KeynoteReveal
-                  key={ch.num}
-                  show={step >= idx + 2}
-                  isPrintMode={isPrintMode}
-                  delay={0.04}
-                  className="flex flex-col justify-start gap-4 rounded-xl border border-[#0E4D36]/15 bg-white p-5"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E4D36]/8 text-[#0E4D36]">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <span className="font-[var(--font-mono)] text-sm font-semibold text-[#C59B3B] tabular-nums">
-                      {ch.num}
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="font-[var(--font-display)] text-base font-bold text-[#1A1D1B]">
-                      {ch.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#525B55]">{ch.detail}</p>
-                  </div>
-                </KeynoteReveal>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Visual Transformation Diagram */}
-        <KeynoteReveal
-          show={step >= 5}
-          isPrintMode={isPrintMode}
-          className="col-span-4 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-6"
-        >
-          <div className="text-center">
-            <span className="text-xs font-semibold text-[#0E4D36]">التحول المنشود</span>
-            <h3 className="mt-1 font-[var(--font-display)] text-lg font-bold text-[#1A1D1B]">
-              من التشتت إلى الترابط
-            </h3>
-          </div>
-
-          <svg
-            viewBox="0 0 280 290"
-            className="my-2 w-full flex-1"
-            aria-label="رسم الانتقال من التشتت إلى الترابط"
-          >
-            {/* Connector paths rendered behind the boxes so they never overlap labels */}
-            {[
-              'M48 54 C40 118, 72 148, 114 174',
-              'M140 44 L140 162',
-              'M232 56 C240 118, 208 148, 166 174',
-              'M90 112 Q108 142 128 166',
-              'M190 112 Q172 142 152 166',
-            ].map((d, i) => (
-              <motion.path
-                key={d}
-                d={d}
-                stroke="#0E4D36"
-                strokeWidth="1.7"
-                strokeOpacity="0.7"
-                fill="none"
-                initial={isPrintMode ? false : { pathLength: 0, opacity: 0 }}
-                animate={step >= 5 ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-                transition={{ duration: 0.6, delay: isPrintMode ? 0 : i * 0.06, ease: EASE_OUT_LUX }}
-              />
-            ))}
-
-            <g>
-              <rect x="12" y="18" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="48" y="40" textAnchor="middle" fontSize="11" fill="#525B55">بصائر ورقية</text>
-
-              <rect x="104" y="8" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="140" y="30" textAnchor="middle" fontSize="11" fill="#525B55">سجلات عقود</text>
-
-              <rect x="196" y="20" width="72" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="232" y="42" textAnchor="middle" fontSize="11" fill="#525B55">مواقع متفرقة</text>
-
-              <rect x="52" y="76" width="76" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="90" y="98" textAnchor="middle" fontSize="11" fill="#525B55">دفاتر مالية</text>
-
-              <rect x="152" y="76" width="76" height="36" rx="6" fill="#FFFFFF" stroke="#C59B3B" strokeDasharray="3 2" />
-              <text x="190" y="98" textAnchor="middle" fontSize="11" fill="#525B55">شروط الواقف</text>
-            </g>
-
-            <circle cx="140" cy="214" r="52" fill="#0E4D36" stroke="#DFC070" strokeWidth="2.2" />
-            <text x="140" y="208" textAnchor="middle" fontSize="13" fontWeight="700" fill="#FAF7F0">
-              منظومة رقمية
-            </text>
-            <text x="140" y="228" textAnchor="middle" fontSize="12" fill="#DFC070">
-              مترابطة وموحدة
-            </text>
-          </svg>
-
-          <div className="flex items-center justify-center gap-2 text-xs text-[#525B55]">
-            <Network className="h-4 w-4 text-[#0E4D36]" />
-            <span>توحيد مرجعية الأصل الوقفي</span>
-          </div>
-        </KeynoteReveal>
-      </div>
-    </SlideFrame>
-  );
-});
-Slide03Problem.displayName = 'Slide03Problem';

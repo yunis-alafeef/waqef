@@ -23,7 +23,7 @@ export const PrintDeckView: React.FC<PrintDeckViewProps> = ({
       <div className="no-print sticky top-0 z-40 flex flex-wrap items-center justify-between gap-4 border-b border-[#0E4D36]/15 bg-[#0E4D36] px-6 py-3.5 text-[#FAF7F0] shadow-lg">
         <div>
           <h2 className="font-[var(--font-display)] text-base font-bold">
-            تصدير نسخة PDF احتياطية للعرض (15 شريحة)
+            تصدير نسخة PDF احتياطية للعرض (14 شريحة)
           </h2>
           <p className="text-xs text-[#DFC070]">
             اختر «حفظ بتنسيق PDF» من نافذة الطباعة، وتأكد من تفعيل «رسومات الخلفية / Background

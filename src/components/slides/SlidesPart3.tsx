@@ -2,138 +2,23 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Archive,
-  ClipboardList,
   Database,
   FileCheck,
-  FileSearch,
   Globe2,
   KeyRound,
   Landmark,
-  MapPin,
-  MessageSquareText,
+  Layers,
   ReceiptText,
   Scale,
+  ShieldCheck,
   Wallet,
 } from 'lucide-react';
 import { SlideComponentProps } from './SlidesPart1';
 import { SlideFrame } from './SlideFrame';
 import { EASE_OUT_LUX, KeynoteReveal } from './MotionPrimitives';
 
-/* SLIDE 07 — كيف درسنا المشكلة؟ */
-export const Slide07MethodologyStudy: React.FC<SlideComponentProps> = React.memo(({
-  slide,
-  metadata,
-  assets,
-  visibleStep = 99,
-  isPrintMode,
-  hideStaticChrome,
-}) => {
-  const speaker = metadata.students[2]?.name || 'الطالب الثالث';
-  const step = isPrintMode ? 99 : visibleStep;
-
-  const methods = [
-    {
-      num: '01',
-      title: 'المقابلات الشخصية',
-      desc: 'لقاءات مباشرة مع المختصين والمسؤولين لفهم إجراءات العمل اليومية والتحديات التشغيلية.',
-      outcome: 'تحديد نقاط الاختناق في حصر السجلات ومتابعة العقود.',
-      icon: MessageSquareText,
-    },
-    {
-      num: '02',
-      title: 'الاستبيانات',
-      desc: 'أداة منظمة لاستطلاع آراء العاملين والمستفيدين حول متطلبات التحول الرقمي وأولوياته.',
-      outcome: 'تأكيد الحاجة للبحث السريع داخل الوثائق ووضوح الصلاحيات.',
-      icon: ClipboardList,
-    },
-    {
-      num: '03',
-      title: 'النزول الميداني والمعاينة',
-      desc: 'زيارة ميدانية لواقع العمل والاطلاع على آليات حفظ البصائر والسجلات والملفات العقارية.',
-      outcome: 'رصد التشتت بين الملف الورقي والموقع الجغرافي الفعلي.',
-      icon: MapPin,
-      hasPhoto: Boolean(assets.fieldInspectionPhoto?.dataUrl),
-    },
-    {
-      num: '04',
-      title: 'التحليل المستندي والوثائقي',
-      desc: 'فحص نماذج الوثائق الوقفية وعقود الإيجار وسجلات التحصيل لاستخلاص البيانات والكيانات.',
-      outcome: 'بناء هيكل البيانات والمتطلبات الوظيفية للمنصة المقترحة.',
-      icon: FileSearch,
-    },
-  ];
-
-  return (
-    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
-      <div className="flex h-full flex-col justify-between gap-4">
-        <div className="grid flex-1 grid-cols-2 gap-5">
-          {methods.map((m, idx) => {
-            const Icon = m.icon;
-            return (
-              <KeynoteReveal
-                key={m.num}
-                show={step >= idx + 1}
-                isPrintMode={isPrintMode}
-                delay={0.04}
-                className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-6"
-              >
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <h3 className="font-[var(--font-display)] text-xl font-bold text-[#1A1D1B]">
-                        {m.title}
-                      </h3>
-                    </div>
-                    <span className="font-[var(--font-mono)] text-sm font-semibold text-[#C59B3B] tabular-nums">
-                      {m.num}
-                    </span>
-                  </div>
-
-                  <p className="text-sm leading-relaxed text-[#525B55]">{m.desc}</p>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#0E4D36]/12 pt-3">
-                  <div className="text-xs text-[#0E4D36]">
-                    <span className="font-bold">الأثر التحليلي: </span>
-                    {m.outcome}
-                  </div>
-                  {m.hasPhoto && assets.fieldInspectionPhoto && (
-                    <img
-                      src={assets.fieldInspectionPhoto.dataUrl}
-                      alt="المعاينة الميدانية"
-                      referrerPolicy="no-referrer"
-                      className="h-14 w-20 shrink-0 rounded-md border border-[#C59B3B]/40 object-cover"
-                    />
-                  )}
-                </div>
-              </KeynoteReveal>
-            );
-          })}
-        </div>
-
-        <KeynoteReveal
-          show={step >= 4}
-          isPrintMode={isPrintMode}
-          delay={0.06}
-          className="flex items-center justify-between rounded-xl border border-[#0E4D36]/15 bg-white px-6 py-3.5 text-sm text-[#525B55]"
-        >
-          <span className="font-semibold text-[#0E4D36]">النتيجة المنهجية</span>
-          <span>
-            تكامل الأدوات الأربع في الفصل الثالث أتاح صياغة متطلبات واقعية مستمدة من بيئة العمل
-            الوقفية.
-          </span>
-        </KeynoteReveal>
-      </div>
-    </SlideFrame>
-  );
-});
-Slide07MethodologyStudy.displayName = 'Slide07MethodologyStudy';
-
-/* SLIDE 08 — منهجية تطوير النظام (Waterfall Model) */
-export const Slide08Waterfall: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 06 — منهجية تطوير النظام (Waterfall Model) */
+export const Slide06Waterfall: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
@@ -147,21 +32,21 @@ export const Slide08Waterfall: React.FC<SlideComponentProps> = React.memo(({
     {
       num: '01',
       title: 'جمع وتحليل المتطلبات',
-      desc: 'دراسة الواقع وتحديد الأدوار والمتطلبات الوظيفية وغير الوظيفية.',
+      desc: 'تحديد الأدوار الأربعة الرئيسية والمتطلبات الوظيفية السبع وغير الوظيفية.',
       status: 'تم إنجازها ضمن الفصول الثلاثة الأولى',
       current: true,
     },
     {
       num: '02',
-      title: 'تصميم النظام والمعمارية',
-      desc: 'التصور المعماري للمنصة، وهيكلة قواعد البيانات والمخططات.',
-      status: 'المرحلة الجارية (التصور الأولي مكتمل والباقي قيد الاستكمال)',
+      title: 'تصميم النظام والنمذجة التحليلية',
+      desc: 'التصور المعماري، المخطط البيئي للنظام، والمخطط الصفري لتدفق البيانات (DFD Level 0).',
+      status: 'المرحلة الجارية (النمذجة مكتملة والتفصيل قيد الاستكمال)',
       current: true,
     },
     {
       num: '03',
       title: 'التطوير والبرمجة',
-      desc: 'بناء طبقات النظام وواجهات البرمجة وتكامل OCR وGIS.',
+      desc: 'بناء طبقات النظام وواجهات البرمجة وتكامل OCR وPostGIS.',
       status: 'مخطط لها في المرحلة القادمة',
       current: false,
     },
@@ -244,10 +129,10 @@ export const Slide08Waterfall: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide08Waterfall.displayName = 'Slide08Waterfall';
+Slide06Waterfall.displayName = 'Slide06Waterfall';
 
-/* SLIDE 09 — التصور العام للمنصة الرقمية (شريحة محورية) */
-export const Slide09Architecture: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 07 — التصور العام للمنصة الرقمية (شريحة محورية) */
+export const Slide07Architecture: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
@@ -260,14 +145,14 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = React.memo(({
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const modules = [
-    { name: 'إدارة المستخدمين والصلاحيات', icon: KeyRound, angle: 0 },
+    { name: 'إدارة الحسابات والصلاحيات', icon: KeyRound, angle: 0 },
     { name: 'إدارة الأوقاف والأصول', icon: Landmark, angle: 45 },
     { name: 'الأرشفة والوثائق', icon: Archive, angle: 90 },
     { name: 'الخرائط والمعلومات الجغرافية', icon: Globe2, angle: 135 },
     { name: 'شروط الواقفين والمستفيدون', icon: Scale, angle: 180 },
     { name: 'العقود والإيجارات', icon: FileCheck, angle: 225 },
     { name: 'الإدارة المالية والتحصيل', icon: Wallet, angle: 270 },
-    { name: 'الطلبات والخدمات الإلكترونية', icon: ReceiptText, angle: 315 },
+    { name: 'الخدمات الإلكترونية والطلبات', icon: ReceiptText, angle: 315 },
   ];
 
   const cx = 480;
@@ -438,4 +323,166 @@ export const Slide09Architecture: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide09Architecture.displayName = 'Slide09Architecture';
+Slide07Architecture.displayName = 'Slide07Architecture';
+
+/* SLIDE 08 — مستخدمو النظام والمتطلبات (4 أدوار معتمدة فقط بدون مدير النظام) */
+export const Slide08Requirements: React.FC<SlideComponentProps> = React.memo(({
+  slide,
+  metadata,
+  visibleStep = 99,
+  isPrintMode,
+  hideStaticChrome,
+}) => {
+  const speaker = metadata.students[2]?.name || 'الطالب الثالث';
+  const step = isPrintMode ? 99 : visibleStep;
+
+  const roles = [
+    {
+      role: 'موظف إدارة الأوقاف',
+      perm: 'إدارة الحسابات والصلاحيات (RBAC)، الحصر الجغرافي، الأرشفة، والتدقيق',
+    },
+    {
+      role: 'الناظر أو الوكيل',
+      perm: 'تحديث الأوقاف، اعتماد العقود، وشروط التوزيع والصرف المالي',
+    },
+    {
+      role: 'المستأجر',
+      perm: 'طلبات الاستئجار، استعراض العقود، سداد الإيجارات، ومتابعة الفواتير',
+    },
+    {
+      role: 'المستفيد',
+      perm: 'متابعة الاستحقاقات والحوالات وتقديم طلبات الخدمات الإلكترونية',
+    },
+  ];
+
+  const functionalOps = [
+    'إدارة الحسابات والصلاحيات وضبط الوصول (RBAC)',
+    'إدارة الأوقاف والممتلكات الوقفية والحصر الجغرافي (GIS)',
+    'إدارة الوثائق الوقفية والأرشفة الإلكترونية عبر OCR',
+    'إدارة شروط الواقفين وتحديد المستفيدين ونسب التوزيع',
+    'إدارة العقود والإيجارات ومتابعة جداول السداد',
+    'إدارة المعاملات المالية والتحصيل وصرف الغلة',
+    'إدارة الخدمات الإلكترونية والطلبات والإشعارات',
+  ];
+
+  const nonFunctional = [
+    'الأمان وحماية الصلاحيات',
+    'الأداء وسرعة الاستجابة',
+    'الاعتمادية وتوفر الخدمة',
+    'سهولة الاستخدام والوضوح',
+    'قابلية التوسع مستقبلاً',
+    'قابلية الصيانة والتطوير',
+    'التوافق مع المتصفحات والبيئة',
+    'سلامة وتكامل البيانات',
+  ];
+
+  return (
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
+      <div className="grid h-full grid-cols-12 gap-6">
+        <KeynoteReveal
+          show={step >= 1}
+          isPrintMode={isPrintMode}
+          direction="right"
+          className="col-span-4 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
+        >
+          <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/12 pb-2.5">
+            <div>
+              <div className="text-xs font-semibold text-[#C59B3B]">مستخدمو النظام</div>
+              <h3 className="font-[var(--font-display)] text-lg font-bold text-[#0E4D36]">
+                الأدوار الأربعة المعتمدة
+              </h3>
+            </div>
+            <span className="rounded bg-[#0E4D36]/10 px-2 py-0.5 text-[11px] font-bold text-[#0E4D36] tabular-nums">
+              4 أدوار
+            </span>
+          </div>
+          <div className="flex flex-1 flex-col justify-between gap-3">
+            {roles.map((r, idx) => (
+              <div
+                key={r.role}
+                className="flex flex-col justify-center rounded-lg border border-[#0E4D36]/12 bg-white px-4 py-3.5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="font-[var(--font-display)] text-sm font-bold text-[#0E4D36]">
+                    {r.role}
+                  </div>
+                  <span className="font-[var(--font-mono)] text-xs font-bold text-[#C59B3B] tabular-nums">
+                    0{idx + 1}
+                  </span>
+                </div>
+                <div className="mt-1 text-xs leading-relaxed text-[#525B55]">{r.perm}</div>
+              </div>
+            ))}
+          </div>
+        </KeynoteReveal>
+
+        <div className="col-span-8 flex flex-col justify-between gap-4">
+          <KeynoteReveal
+            show={step >= 2}
+            isPrintMode={isPrintMode}
+            direction="up"
+            className="rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/10 pb-2">
+              <div>
+                <div className="text-xs font-semibold text-[#C59B3B]">المتطلبات الوظيفية</div>
+                <h3 className="font-[var(--font-display)] text-lg font-bold text-[#1A1D1B]">
+                  العمليات والخدمات السبع الأساسية التي توفرها المنصة
+                </h3>
+              </div>
+              <Layers className="h-5 w-5 text-[#0E4D36]" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {functionalOps.map((item, i) => (
+                <div
+                  key={item}
+                  className={`flex items-center gap-2.5 rounded-lg border border-[#0E4D36]/10 bg-white px-4 py-2.5 text-sm text-[#1A1D1B] ${
+                    i === 6 ? 'col-span-2' : ''
+                  }`}
+                >
+                  <span className="font-[var(--font-mono)] font-bold text-[#0E4D36] tabular-nums">
+                    0{i + 1}
+                  </span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </KeynoteReveal>
+
+          <KeynoteReveal
+            show={step >= 3}
+            isPrintMode={isPrintMode}
+            direction="scale"
+            className="flex-1 rounded-xl border border-[#C59B3B]/40 bg-[#0E4D36] p-5 text-[#FAF7F0]"
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-[#DFC070]/25 pb-2">
+              <div>
+                <div className="text-xs font-semibold text-[#DFC070]">المتطلبات غير الوظيفية</div>
+                <h3 className="font-[var(--font-display)] text-lg font-bold">
+                  معايير الجودة الثمانية المعتمدة في النظام
+                </h3>
+              </div>
+              <ShieldCheck className="h-5 w-5 text-[#DFC070]" />
+            </div>
+
+            <div className="grid grid-cols-4 gap-3">
+              {nonFunctional.map((nf, idx) => (
+                <div
+                  key={nf}
+                  className="flex items-center gap-2 rounded-lg border border-[#DFC070]/25 bg-[#083323]/60 px-3.5 py-3 text-xs font-medium"
+                >
+                  <span className="font-[var(--font-mono)] text-xs text-[#DFC070] tabular-nums">
+                    0{idx + 1}
+                  </span>
+                  <span>{nf}</span>
+                </div>
+              ))}
+            </div>
+          </KeynoteReveal>
+        </div>
+      </div>
+    </SlideFrame>
+  );
+});
+Slide08Requirements.displayName = 'Slide08Requirements';

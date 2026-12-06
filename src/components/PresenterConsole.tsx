@@ -274,7 +274,7 @@ export const PresenterConsole: React.FC<PresenterConsoleProps> = ({
             <div className="mb-2 flex items-center justify-between text-xs text-white/70">
               <span>الشريحة المعروضة للجنة الآن</span>
               <span className="font-[var(--font-mono)] text-[#DFC070] tabular-nums">
-                {currentSlide.numberLabel} / 15
+                {currentSlide.numberLabel} / 14
               </span>
             </div>
             <div className="min-h-0 flex-1">
