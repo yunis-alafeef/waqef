@@ -2,7 +2,9 @@ import React from 'react';
 import {
   BookOpen,
   Building,
+  Coins,
   Compass,
+  Cpu,
   FileArchive,
   FileCheck2,
   FolderKanban,
@@ -10,6 +12,7 @@ import {
   MapPinned,
   ScanText,
   Scale,
+  TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { SlideComponentProps } from './SlidesPart1';
@@ -35,12 +38,12 @@ export const Slide03Importance: React.FC<SlideComponentProps> = React.memo(({
     },
     {
       title: 'الأهمية الوثائقية',
-      desc: 'حفظ الوثائق والبصائر من التلف والضياع وتسهيل استرجاعها بالبحث النصي.',
+      desc: 'حفظ الوثائق والبصائر من التلف والضياع وتسهيل استرجاعها بالبحث النصي وبصمة SHA-256.',
       icon: FileArchive,
     },
     {
       title: 'الأهمية الجغرافية',
-      desc: 'دعم تحديد مواقع الممتلكات وحدودها ومساحاتها بدقة مكانية واضحة.',
+      desc: 'دعم تحديد مواقع الممتلكات وحدودها ومساحاتها بدقة مكانية واضحة عبر المضلعات.',
       icon: MapPinned,
     },
     {
@@ -303,8 +306,206 @@ export const Slide04Objectives: React.FC<SlideComponentProps> = React.memo(({
 });
 Slide04Objectives.displayName = 'Slide04Objectives';
 
-/* SLIDE 05 — الخلفية النظرية والدراسات السابقة */
-export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 05 — دراسة الجدوى والعائد المتوقع (الجداول 2.1 و 2.2) */
+export const Slide05Feasibility: React.FC<SlideComponentProps> = React.memo(({
+  slide,
+  metadata,
+  visibleStep = 99,
+  isPrintMode,
+  hideStaticChrome,
+}) => {
+  const speaker = metadata.students[1]?.name || 'محمد السنباني';
+  const step = isPrintMode ? 99 : visibleStep;
+
+  const techPoints = [
+    { label: 'الواجهات الأمامية', val: 'React.js · Next.js · Tailwind CSS' },
+    { label: 'الخادم ومنطق الأعمال', val: 'Node.js · Express.js (Clean Arch)' },
+    { label: 'التخزين والمكانية', val: 'PostgreSQL + PostGIS (WGS84)' },
+    { label: 'الجدوى التشغيلية', val: 'واجهات عربية لـ 4 أدوار بصلاحيات RBAC' },
+  ];
+
+  const costBreakdown = [
+    { item: 'بيئة التطوير والأطر مفتوحة المصدر', cost: '$0' },
+    { item: 'الاستضافة السحابية وقاعدة البيانات (سنة)', cost: '$600' },
+    { item: 'واجهات برمجة الخرائط وخدمات OCR', cost: '$300' },
+    { item: 'شهادات الأمان (SSL) واختبارات الحماية', cost: '$200' },
+  ];
+
+  const expectedReturns = [
+    { metric: '+35%', title: 'نمو التحصيل الوقفي', desc: 'متابعة آلية للفواتير وتنبيه المتأخرات' },
+    { metric: '-70%', title: 'خفض التكاليف الإدارية', desc: 'الاستغناء التدريجي عن السجلات الورقية' },
+    { metric: 'دقائق', title: 'تقليص زمن المعاملة', desc: 'بدلاً من أسابيع البحث في الأرشيف الورقي' },
+    { metric: '100%', title: 'حفظ البصائر والحدود', desc: 'بصمة SHA-256 ومنع التداخل في PostGIS' },
+  ];
+
+  return (
+    <SlideFrame slide={slide} speakerName={speaker} hideStaticChrome={hideStaticChrome}>
+      <div className="flex h-full flex-col justify-between gap-4">
+        <div className="grid flex-1 grid-cols-12 gap-5">
+          {/* Technical & Operational Feasibility */}
+          <KeynoteReveal
+            show={step >= 1}
+            isPrintMode={isPrintMode}
+            direction="right"
+            className="col-span-4 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
+          >
+            <div>
+              <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/12 pb-2.5">
+                <div>
+                  <div className="text-xs font-semibold text-[#C59B3B]">المحور الأول</div>
+                  <h3 className="font-[var(--font-display)] text-lg font-bold text-[#0E4D36]">
+                    الجدوى الفنية والتشغيلية
+                  </h3>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
+                  <Cpu className="h-5 w-5" />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {techPoints.map((pt, idx) => (
+                  <div
+                    key={pt.label}
+                    className="rounded-lg border border-[#0E4D36]/12 bg-white px-4 py-3"
+                  >
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#C59B3B]">
+                      <span>{pt.label}</span>
+                      <span className="font-[var(--font-mono)] tabular-nums">0{idx + 1}</span>
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-[#1A1D1B]">{pt.val}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-3 rounded-lg bg-[#0E4D36]/8 px-3.5 py-2.5 text-xs font-medium text-[#0E4D36]">
+              تقنيات قياسية ناضجة تضمن استدامة التشغيل وتقليل مخاطر التطوير.
+            </div>
+          </KeynoteReveal>
+
+          {/* Economic Cost Table 2.1 */}
+          <KeynoteReveal
+            show={step >= 2}
+            isPrintMode={isPrintMode}
+            direction="up"
+            className="col-span-4 flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
+          >
+            <div>
+              <div className="mb-3 flex items-center justify-between border-b border-[#0E4D36]/12 pb-2.5">
+                <div>
+                  <div className="text-xs font-semibold text-[#C59B3B]">جدول (2.1) — التقدير المالي</div>
+                  <h3 className="font-[var(--font-display)] text-lg font-bold text-[#0E4D36]">
+                    التكلفة التأسيسية للمنصة
+                  </h3>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0E4D36] text-[#DFC070]">
+                  <Coins className="h-5 w-5" />
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {costBreakdown.map((row) => (
+                  <div
+                    key={row.item}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-[#0E4D36]/12 bg-white px-4 py-3"
+                  >
+                    <span className="text-xs font-medium leading-snug text-[#1A1D1B]">
+                      {row.item}
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="shrink-0 font-[var(--font-mono)] text-sm font-bold text-[#0E4D36] tabular-nums"
+                    >
+                      {row.cost}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#C59B3B]/45 bg-white px-4 py-3 shadow-xs">
+              <span className="text-xs font-bold text-[#525B55]">إجمالي التكلفة التأسيسية</span>
+              <span
+                dir="ltr"
+                className="font-[var(--font-mono)] text-2xl font-extrabold text-[#0E4D36] tabular-nums"
+              >
+                $1,100
+              </span>
+            </div>
+          </KeynoteReveal>
+
+          {/* Expected Return Table 2.2 */}
+          <KeynoteReveal
+            show={step >= 3}
+            isPrintMode={isPrintMode}
+            direction="left"
+            className="col-span-4 flex flex-col justify-between rounded-xl border border-[#C59B3B]/45 bg-[#0E4D36] p-5 text-[#FAF7F0]"
+          >
+            <div>
+              <div className="mb-3 flex items-center justify-between border-b border-[#DFC070]/25 pb-2.5">
+                <div>
+                  <div className="text-xs font-semibold text-[#DFC070]">جدول (2.2) — الأثر المؤسسي</div>
+                  <h3 className="font-[var(--font-display)] text-lg font-bold">
+                    العوائد والمكاسب المتوقعة
+                  </h3>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#083323] text-[#DFC070]">
+                  <TrendingUp className="h-5 w-5" />
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {expectedReturns.map((ret) => (
+                  <div
+                    key={ret.title}
+                    className="flex items-center gap-3.5 rounded-lg border border-[#DFC070]/25 bg-[#083323]/65 px-4 py-2.5"
+                  >
+                    <div
+                      dir="ltr"
+                      className="w-16 shrink-0 text-center font-[var(--font-mono)] text-base font-extrabold text-[#DFC070] tabular-nums"
+                    >
+                      {ret.metric}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-[var(--font-display)] text-sm font-bold text-[#FAF7F0]">
+                        {ret.title}
+                      </div>
+                      <div className="text-xs text-[#FAF7F0]/75">{ret.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-3 rounded-lg border border-[#DFC070]/30 bg-[#083323]/75 px-3.5 py-2.5 text-xs font-medium text-[#DFC070]">
+              تبرير اقتصادي قوي يغطي التكلفة الأولية مع أول دورة تحصيل منظمة.
+            </div>
+          </KeynoteReveal>
+        </div>
+
+        <KeynoteReveal
+          show={step >= 4}
+          isPrintMode={isPrintMode}
+          direction="scale"
+          className="flex items-center justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] px-6 py-3 text-sm text-[#1A1D1B]"
+        >
+          <span className="font-bold text-[#0E4D36]">خلاصة الجدوى (الفصل الثاني):</span>
+          <span>
+            الاعتماد على حزمة برمجية مفتوحة المصدر يخفض التكلفة التأسيسية إلى{' '}
+            <strong className="font-[var(--font-mono)] text-[#0E4D36]" dir="ltr">
+              $1,100
+            </strong>{' '}
+            ويعظم العائد التنظيمي والمالي لوقف محافظة إب.
+          </span>
+        </KeynoteReveal>
+      </div>
+    </SlideFrame>
+  );
+});
+Slide05Feasibility.displayName = 'Slide05Feasibility';
+
+/* SLIDE 06 — الخلفية النظرية والدراسات السابقة */
+export const Slide06Literature: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
@@ -316,9 +517,9 @@ export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
   const step = isPrintMode ? 99 : visibleStep;
 
   const concepts = [
-    'الوقف والممتلكات الوقفية',
+    'الوقف (قانون رقم 23 لسنة 1992)',
     'الحصر والتوثيق العقاري',
-    'الأرشفة الرقمية',
+    'الأرشفة الرقمية (OCR / SHA-256)',
     'الإدارة الرقمية والأتمتة المؤسسية',
     'نظم المعلومات الجغرافية (GIS)',
   ];
@@ -329,11 +530,11 @@ export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
         <KeynoteReveal
           show={step >= 1}
           isPrintMode={isPrintMode}
-          className="rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-4"
+          className="rounded-xl border border-[#0E4D36]/15 bg-white p-4"
         >
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold text-[#C59B3B]">
-              المفاهيم الأساسية المستند إليها المشروع
+              المفاهيم الأساسية المستند إليها المشروع (الفصل الأول)
             </span>
             {assets.previousStudiesPhoto?.dataUrl && (
               <span className="text-xs text-[#525B55]">مدعم بوثيقة مرجعية مرفقة</span>
@@ -343,7 +544,7 @@ export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
             {concepts.map((c, idx) => (
               <div
                 key={c}
-                className="flex items-center gap-2 rounded-lg border border-[#0E4D36]/12 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0E4D36]"
+                className="flex items-center gap-2 rounded-lg border border-[#0E4D36]/15 bg-[#FAF7F0] px-3 py-2.5 text-xs font-semibold text-[#0E4D36]"
               >
                 <span className="font-[var(--font-mono)] text-xs text-[#C59B3B] tabular-nums">
                   0{idx + 1}
@@ -361,7 +562,7 @@ export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
               show={step >= idx + 2}
               isPrintMode={isPrintMode}
               direction="up"
-              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-[#FAF7F0] p-5"
+              className="flex flex-col justify-between rounded-xl border border-[#0E4D36]/15 bg-white p-5 shadow-xs"
             >
               <div>
                 <div className="flex items-center justify-between text-xs text-[#525B55]">
@@ -399,8 +600,8 @@ export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
           <div>
             <div className="text-xs font-semibold text-[#DFC070]">الإضافة العلمية المقترحة</div>
             <p className="mt-1 text-xs leading-relaxed text-[#FAF7F0]/90">
-              توحيد الأرشفة بـ OCR والتمثيل المكاني بـ GIS مع إدارة العقود وتنفيذ شروط الواقفين
-              والخدمات الإلكترونية في منصة واحدة لنموذج إب.
+              توحيد الأرشفة بـ OCR وبصمة SHA-256 والتمثيل المكاني بـ PostGIS مع إدارة العقود
+              وتنفيذ شروط الواقفين والخدمات الإلكترونية في منصة واحدة لنموذج إب.
             </p>
           </div>
         </KeynoteReveal>
@@ -408,4 +609,4 @@ export const Slide05Literature: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide05Literature.displayName = 'Slide05Literature';
+Slide06Literature.displayName = 'Slide06Literature';

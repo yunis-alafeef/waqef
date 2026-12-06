@@ -256,7 +256,7 @@ export default function App() {
     };
   }, []);
 
-  // Preload & decode ALL slide images and local fonts upfront for instant 14-slide offline playback
+  // Preload & decode ALL slide images and local fonts upfront for instant 15-slide offline playback
   useEffect(() => {
     let cancelled = false;
 
@@ -910,7 +910,7 @@ export default function App() {
                       }}
                     />
 
-                    {/* Fixed Section/Speaker label & Animated Slide Number for content slides (02..14) */}
+                    {/* Fixed Section/Speaker label & Animated Slide Number for content slides (02..15) */}
                     {currentSlide.id >= 2 && (
                       <>
                         <div
@@ -951,7 +951,7 @@ export default function App() {
                               isDarkSlide ? 'text-[#DFC070]/80' : 'text-[#525B55]'
                             }`}
                           >
-                            / 14
+                            / 15
                           </span>
                         </div>
                       </>
@@ -1023,7 +1023,7 @@ export default function App() {
               <ChevronRight className="h-4 w-4" />
             </button>
             <span className="font-[var(--font-mono)] font-bold text-[#DFC070] tabular-nums">
-              {showOpening ? 'الافتتاحية' : `${currentSlide.numberLabel} / 14`}
+              {showOpening ? 'الافتتاحية' : `${currentSlide.numberLabel} / 15`}
             </span>
             <button
               type="button"
@@ -1055,7 +1055,7 @@ export default function App() {
       {!isFullscreen && (
         <footer className="relative z-30 px-4 pb-3 sm:px-6 sm:pb-4">
           <div className="mx-auto flex max-w-5xl flex-col gap-3 rounded-xl border border-[#0E4D36]/12 bg-white px-4 py-3 shadow-sm">
-            {/* 14 Architectural Slide Progress Squares with smooth layoutId indicator */}
+            {/* 15 Architectural Slide Progress Squares with smooth layoutId indicator */}
             <div className="flex items-center justify-center gap-1.5 sm:gap-2">
               {SLIDES.map((s, idx) => {
                 const isActive = !showOpening && idx === currentSlideIndex;
@@ -1111,7 +1111,7 @@ export default function App() {
             <div className="flex items-center justify-between gap-3 border-t border-[#0E4D36]/10 pt-2.5">
               <div className="flex items-center gap-3">
                 <span className="font-[var(--font-mono)] text-base font-bold text-[#0E4D36] tabular-nums sm:text-lg">
-                  {showOpening ? '00 / 14' : `${currentSlide.numberLabel} / 14`}
+                  {showOpening ? '00 / 15' : `${currentSlide.numberLabel} / 15`}
                 </span>
                 <button
                   type="button"

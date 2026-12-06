@@ -17,8 +17,8 @@ import { SlideComponentProps } from './SlidesPart1';
 import { SlideFrame } from './SlideFrame';
 import { EASE_OUT_LUX, KeynoteReveal } from './MotionPrimitives';
 
-/* SLIDE 06 — منهجية تطوير النظام (Waterfall Model) */
-export const Slide06Waterfall: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 07 — منهجية تطوير النظام (Waterfall Model) */
+export const Slide07Waterfall: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
@@ -80,7 +80,7 @@ export const Slide06Waterfall: React.FC<SlideComponentProps> = React.memo(({
                 className={`relative flex items-center justify-between gap-4 rounded-xl border px-6 py-3 ${
                   stage.current
                     ? 'border-[#0E4D36] bg-[#0E4D36] text-[#FAF7F0] shadow-sm'
-                    : 'border-[#0E4D36]/18 bg-white text-[#1A1D1B]'
+                    : 'border-[#0E4D36]/18 bg-[#FAF7F0] text-[#1A1D1B]'
                 }`}
               >
                 <div className="flex items-center gap-4">
@@ -119,7 +119,7 @@ export const Slide06Waterfall: React.FC<SlideComponentProps> = React.memo(({
           show={step >= 5}
           isPrintMode={isPrintMode}
           delay={0.06}
-          className="rounded-xl border border-[#C59B3B]/45 bg-white px-6 py-3.5 text-sm leading-relaxed text-[#1A1D1B]"
+          className="rounded-xl border border-[#C59B3B]/45 bg-[#FAF7F0] px-6 py-3.5 text-sm leading-relaxed text-[#1A1D1B]"
         >
           <span className="font-bold text-[#0E4D36]">توضيح منهجي: </span>
           يمثل نموذج الشلال (Waterfall Model) منهجية التطوير المعتمدة في خطة المشروع لتسلسل مراحله
@@ -129,10 +129,10 @@ export const Slide06Waterfall: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide06Waterfall.displayName = 'Slide06Waterfall';
+Slide07Waterfall.displayName = 'Slide07Waterfall';
 
-/* SLIDE 07 — التصور العام للمنصة الرقمية (شريحة محورية) */
-export const Slide07Architecture: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 08 — التصور العام للمنصة الرقمية (شريحة محورية) */
+export const Slide08Architecture: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
@@ -323,10 +323,10 @@ export const Slide07Architecture: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide07Architecture.displayName = 'Slide07Architecture';
+Slide08Architecture.displayName = 'Slide08Architecture';
 
-/* SLIDE 08 — مستخدمو النظام والمتطلبات (4 أدوار معتمدة فقط بدون مدير النظام) */
-export const Slide08Requirements: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 09 — مستخدمو النظام والمتطلبات (4 أدوار معتمدة فقط بدون مدير النظام) */
+export const Slide09Requirements: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
@@ -485,4 +485,4 @@ export const Slide08Requirements: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide08Requirements.displayName = 'Slide08Requirements';
+Slide09Requirements.displayName = 'Slide09Requirements';

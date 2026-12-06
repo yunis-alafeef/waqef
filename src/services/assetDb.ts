@@ -20,7 +20,7 @@ export const ASSET_SLOT_CONFIGS: AssetSlotConfig[] = [
     key: 'universityLogo',
     label: 'شعار الجامعة',
     description: 'يظهر في الغلاف الرسمي وخاتمة العرض',
-    usedInSlides: 'الشريحة 01، الشريحة 14',
+    usedInSlides: 'الشريحة 01، الشريحة 15',
     recommendedAspect: '1:1 أو أفقي بخلفية شفافة',
   },
   {
@@ -41,14 +41,14 @@ export const ASSET_SLOT_CONFIGS: AssetSlotConfig[] = [
     key: 'projectLogo',
     label: 'شعار المشروع',
     description: 'الشعار المعتمد للمنصة الرقمية (إن وجد)',
-    usedInSlides: 'الشريحة 01، الشريحة 07، الشريحة 14',
+    usedInSlides: 'الشريحة 01، الشريحة 08، الشريحة 15',
     recommendedAspect: '1:1 PNG أو SVG',
   },
   {
     key: 'awqafLogo',
     label: 'شعار الهيئة العامة للأوقاف',
     description: 'ملف الشعار الرسمي المستقل للهيئة',
-    usedInSlides: 'الشريحة 01، الشريحة 14',
+    usedInSlides: 'الشريحة 01، الشريحة 15',
     recommendedAspect: 'PNG أو SVG رسمي مستقل',
     notice: 'يُرفع ملف الشعار الرسمي بشكل منفصل عند توفره فقط.',
   },
@@ -56,7 +56,7 @@ export const ASSET_SLOT_CONFIGS: AssetSlotConfig[] = [
     key: 'waqfDocument',
     label: 'صورة وثيقة وقفية تاريخية',
     description: 'تُستخدم في الافتتاحية السينمائية وشريحة الأرشفة بـ OCR',
-    usedInSlides: 'الافتتاحية، الشريحة 01، 02، 11',
+    usedInSlides: 'الافتتاحية، الشريحة 01، 02، 12',
     recommendedAspect: '4:3 أو عمودي',
   },
   {
@@ -76,15 +76,15 @@ export const ASSET_SLOT_CONFIGS: AssetSlotConfig[] = [
   {
     key: 'mapPhoto',
     label: 'خريطة محافظة إب / GIS',
-    description: 'صورة خريطة مساندة لمحافظة إب في الافتتاحية والغطاء',
-    usedInSlides: 'الافتتاحية، الشريحة 01 (عند عدم رفع صورة إب)',
+    description: 'خريطة معتمدة أو لقطة توضيحية لمحافظة إب',
+    usedInSlides: 'الافتتاحية، الشريحة 13',
     recommendedAspect: '4:3 أو 16:9',
   },
   {
     key: 'previousStudiesPhoto',
     label: 'صورة أو وثيقة الدراسات السابقة',
     description: 'صورة مرجعية مساندة لشريحة الخلفية النظرية',
-    usedInSlides: 'الشريحة 05',
+    usedInSlides: 'الشريحة 06',
     recommendedAspect: '4:3',
   },
   {
@@ -271,9 +271,21 @@ function resolveMetadataFields(
       fallback.academicYear
     ),
     students: mergeStudentsPreservingNames(fallback.students, incoming.students),
-    previousStudies: incoming.previousStudies ?? base.previousStudies,
-    techLayers: incoming.techLayers?.length ? incoming.techLayers : base.techLayers,
-    timelinePhases: incoming.timelinePhases?.length ? incoming.timelinePhases : base.timelinePhases,
+    previousStudies:
+      incoming.previousStudies?.length &&
+      !incoming.previousStudies[0]?.title?.includes('تُدرج من الفصل الأول')
+        ? incoming.previousStudies
+        : fallback.previousStudies,
+    techLayers:
+      incoming.techLayers?.length &&
+      !incoming.techLayers[0]?.technology?.includes('تُحدد التفاصيل وفق الفصل الثالث')
+        ? incoming.techLayers
+        : fallback.techLayers,
+    timelinePhases:
+      incoming.timelinePhases?.length &&
+      !incoming.timelinePhases[0]?.phaseTitle?.includes('إعداد الفصول الثلاثة الأولى والتحليل')
+        ? incoming.timelinePhases
+        : fallback.timelinePhases,
   };
 }
 

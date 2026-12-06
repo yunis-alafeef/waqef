@@ -246,7 +246,7 @@ export const OfflineExportDialog: React.FC<OfflineExportDialogProps> = ({
                     : 'الحزمة جاهزة للتشغيل دون إنترنت'}
               </h3>
               <p className="text-xs text-[#525B55]">
-                جميع الشرائح (14)، الصور، الخطوط المحلية، والحركات مضمنة بالكامل
+                جميع الشرائح (15)، الصور، الخطوط المحلية، والحركات مضمنة بالكامل
               </p>
             </div>
           </div>

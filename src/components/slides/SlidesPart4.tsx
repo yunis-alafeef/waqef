@@ -16,8 +16,8 @@ import {
 import { KeynoteArrowRTL, KeynoteReveal } from './MotionPrimitives';
 import { ContextDiagramVisual, DfdLevel0Visual } from './DfdDiagrams';
 
-/* SLIDE 09 — المخطط البيئي للنظام (Context Diagram — 4 كيانات رئيسية دون مدير النظام) */
-export const Slide09ContextDiagram: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 10 — المخطط البيئي للنظام (Context Diagram — 4 كيانات رئيسية دون مدير النظام) */
+export const Slide10ContextDiagram: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
@@ -33,10 +33,10 @@ export const Slide09ContextDiagram: React.FC<SlideComponentProps> = React.memo((
     </SlideFrame>
   );
 });
-Slide09ContextDiagram.displayName = 'Slide09ContextDiagram';
+Slide10ContextDiagram.displayName = 'Slide10ContextDiagram';
 
-/* SLIDE 10 — المخطط الصفري لتدفق البيانات (DFD Level 0 — 4 كيانات + 7 عمليات + 8 مخازن) */
-export const Slide10DfdLevel0: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 11 — المخطط الصفري لتدفق البيانات (DFD Level 0 — 4 كيانات + 7 عمليات + 8 مخازن) */
+export const Slide11DfdLevel0: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   visibleStep = 99,
@@ -52,10 +52,10 @@ export const Slide10DfdLevel0: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide10DfdLevel0.displayName = 'Slide10DfdLevel0';
+Slide11DfdLevel0.displayName = 'Slide11DfdLevel0';
 
-/* SLIDE 11 — إدارة الوثائق والأرشفة الذكية (تفصيل العملية 3.0) */
-export const Slide11OCR: React.FC<SlideComponentProps> = React.memo(({
+/* SLIDE 12 — إدارة الوثائق والأرشفة الذكية (تفصيل العملية 3.0 / DFD 3.2–3.3) */
+export const Slide12OCR: React.FC<SlideComponentProps> = React.memo(({
   slide,
   metadata,
   assets,
@@ -96,13 +96,13 @@ export const Slide11OCR: React.FC<SlideComponentProps> = React.memo(({
           <div className="col-span-7 space-y-4">
             <div className="rounded-xl border border-[#0E4D36]/15 bg-white p-5">
               <div className="text-xs font-semibold text-[#C59B3B]">
-                تفصيل العملية (3.0) في المخطط الصفري: تقنية OCR
+                تفصيل العملية (3.0 / DFD 3.2–3.3): المعالجة الضوئية والتوثيق
               </div>
               <p className="mt-1.5 text-base leading-relaxed text-[#1A1D1B]">
-                هي تقنية <strong className="text-[#0E4D36]">التعرف الضوئي على الحروف</strong> التي
-                تحول صور الوثائق والبصائر إلى نصوص رقمية قابلة للفهرسة والبحث، مع الإبقاء التام على
-                النسخة المصورة الأصلية وبصمة <strong className="text-[#0E4D36]">SHA-256</strong> في
-                أرشيف الوثائق (D3).
+                تحول تقنية <strong className="text-[#0E4D36]">Tesseract OCR</strong> صور البصائر
+                إلى نصوص قابلة للفهرسة (GIN)، مع توليد بصمة رقمية{' '}
+                <strong className="text-[#0E4D36]">SHA-256 (64 خانة)</strong> لمنع التكرار والتلاعب
+                وحفظ النسخة الأصلية في أرشيف الوثائق (D3).
               </p>
             </div>
 
@@ -190,7 +190,7 @@ export const Slide11OCR: React.FC<SlideComponentProps> = React.memo(({
     </SlideFrame>
   );
 });
-Slide11OCR.displayName = 'Slide11OCR';
+Slide12OCR.displayName = 'Slide12OCR';
 
 function indexDelay(idx: number): number {
   return idx === 0 ? 0.04 : 0.06;

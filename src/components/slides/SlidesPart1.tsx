@@ -187,7 +187,7 @@ export const Slide01Cover: React.FC<SlideComponentProps> = React.memo(({
       {/* Bottom Academic Footer */}
       <div className="relative z-10 flex items-center justify-between border-t border-[#DFC070]/20 pt-3 text-sm text-[#DFC070]/85">
         <span>العرض المعتمد: الفصول الثلاثة الأولى ونمذجة تدفق البيانات</span>
-        <span className="font-[var(--font-mono)] tabular-nums">01 / 14</span>
+        <span className="font-[var(--font-mono)] tabular-nums">01 / 15</span>
       </div>
     </div>
   );
